@@ -388,6 +388,20 @@
   .result-actions .ghost-btn{margin:0;padding:12px 8px}
   a.ghost-btn{display:flex;align-items:center;justify-content:center;text-align:center}
 
+
+  /* ---------- Oben: Zurück-Pfeil links, großes ✕ rechts ---------- */
+  .nav-bar{flex:none;display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:6px}
+  .nav-btn{
+    flex:none;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:999px;
+    border:2px solid var(--sky);background:rgba(7,22,51,.92);color:var(--sky-light);
+    font-size:30px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.45);
+  }
+  .nav-btn:active{background:rgba(56,189,248,.25);transform:scale(.95)}
+  .nav-btn-x{font-size:22px}
+  .overlay-head .nav-btn{width:48px;height:48px}
+  .overlay-head h2{flex:1;text-align:center}
   .players-card{margin-top:14px;padding:14px;width:100%;max-width:440px}
   .players-card h3{margin:0 0 8px;font-size:20px}
   .player-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid rgba(125,211,252,.18)}
@@ -4288,6 +4302,13 @@ function jokerButtonsHtml(interactive) {
       jokerIcon(j.key) + label + "</button>";
   }).join("");
 }
+
+function navBarHtml() {
+  return '<div class="nav-bar">' +
+    '<button type="button" class="nav-btn" data-action="nav-back" aria-label="Zurück">‹</button>' +
+    '<button type="button" class="nav-btn nav-btn-x" data-action="nav-close" aria-label="Schließen, zur Startseite">✕</button>' +
+    "</div>";
+}
 function smallTitleHtml() {
   return '<p class="font-display gold-text small-title">Noor M.Hallah</p>' +
     '<p class="font-display small-subtitle">Islam Quiz</p>';
@@ -4388,7 +4409,7 @@ function fallbackCopy(text) {
 }
 function lobbyHtml() {
   var waHref = "https://api.whatsapp.com/send?text=" + encodeURIComponent(roomInviteText());
-  return '<main class="page">' + smallTitleHtml() +
+  return '<main class="page">' + navBarHtml() + smallTitleHtml() +
     '<h2 class="font-display sky-text big-heading">Dein Freunde-Raum 👥</h2>' +
     '<p class="big-text">Hallo <strong>' + esc(state.playerName) + '</strong>! Schick deinen Freunden den Spiel-Link und diesen Code:</p>' +
     '<div class="lobby-code"><p class="lobby-code-label">Raum-Code</p>' +
@@ -4478,7 +4499,7 @@ function gameHtml() {
         " · Aufhören geht oben rechts.") + "</p>";
   }
 
-  return '<div class="game-screen' + (revealed ? " game-revealed" : "") + '">' +
+  return '<div class="game-screen' + (revealed ? " game-revealed" : "") + '">' + navBarHtml() +
     '<div class="game-head">' +
     '<p class="game-player">' + esc(state.playerName) + "</p>" +
     '<span class="round-pill font-display">Runde ' + state.round + "</span>" +
@@ -4516,7 +4537,7 @@ function gameHtml() {
 }
 
 function roundCompleteHtml() {
-  return '<main class="page">' + smallTitleHtml() + trophyBlockHtml() +
+  return '<main class="page">' + navBarHtml() + smallTitleHtml() + trophyBlockHtml() +
     '<h2 class="font-display sky-text big-heading">Maschallah, ' + esc(state.playerName) + "!</h2>" +
     '<p class="big-text">Du hast <strong>Runde ' + state.round + "</strong> ganz geschafft und den Pokal gewonnen! 🏆🌙</p>" +
     '<section class="sky-frame score-card tight" aria-label="Deine Gesamtpunkte">' +
@@ -4558,7 +4579,7 @@ function endHtml() {
       (info.reason === "quit" ? "Gut gespielt, " : "Schade, ") + esc(state.playerName) + "!</h2>" +
       '<p class="big-text">' + esc(text) + "</p>";
   }
-  return '<main class="page">' + smallTitleHtml() + head +
+  return '<main class="page">' + navBarHtml() + smallTitleHtml() + head +
     '<section class="sky-frame score-card" aria-label="Dein Ergebnis">' +
     '<p class="score-kicker">' + esc(state.playerName) + "</p>" +
     '<p class="font-display sky-text score-points">' + fmt(info.points) + "</p>" +
@@ -4596,7 +4617,9 @@ function whatsappText() {
 function overlayShell(title, bodyHtml) {
   return '<div class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
     '<div class="overlay-panel sky-frame rise-in">' +
-    '<div class="overlay-head"><h2 class="font-display sky-text">' + esc(title) + "</h2>" +
+    '<div class="overlay-head">' +
+    '<button type="button" class="nav-btn" data-action="close-overlay" aria-label="Zurück">‹</button>' +
+    '<h2 class="font-display sky-text">' + esc(title) + "</h2>" +
     '<button type="button" class="close-x" data-action="close-overlay" aria-label="Fenster schließen">✕</button></div>' +
     bodyHtml + "</div></div>";
 }
@@ -4706,6 +4729,15 @@ function overlayHtml() {
       '<div class="overlay-text"><p>Das Spiel wartet auf dich, keine Eile. Wähle einen Kontakt oder schreib die Nummer selbst ' +
       "und rufe an. Die Frage kannst du unten vorlesen.</p></div>" +
       phoneFieldsHtml("call") + phoneActionHtml("call"));
+  }
+  if (state.overlay === "leave") {
+    var inRoom = typeof online !== "undefined" && online;
+    return overlayShell(inRoom ? "Raum verlassen?" : "Spiel verlassen?",
+      '<p class="quit-text">' + (inRoom
+        ? "Willst du wirklich aus dem Raum raus? Dann bist du nicht mehr bei deinen Freunden im Spiel."
+        : "Willst du wirklich raus zur Startseite? Dieses Spiel ist dann zu Ende.") + "</p>" +
+      '<button type="button" class="sky-btn overlay-action" data-action="leave-confirm" aria-label="Ja, raus">Ja, raus</button>' +
+      '<button type="button" class="ghost-btn back-btn" data-action="close-overlay" aria-label="Nein, bleiben">Nein, bleiben</button>');
   }
   if (state.overlay === "quit") {
     return overlayShell("Wirklich aufhören?",
@@ -4939,6 +4971,22 @@ document.addEventListener("click", function (event) {
   else if (action === "ladder") { state.overlay = "ladder"; render(); }
   else if (action === "quit-open") { state.overlay = "quit"; render(); }
   else if (action === "close-overlay") closeOverlay();
+  else if (action === "nav-back" || action === "nav-close") {
+    if (state.overlay !== "none") closeOverlay();
+    else if (typeof online !== "undefined" && online) { state.overlay = "leave"; render(); }
+    else if (state.screen === "game") { state.overlay = "leave"; render(); }
+    else { state.roomCode = ""; state.copyMessage = ""; state.screen = "start"; render(); }
+  }
+  else if (action === "leave-confirm") {
+    if (typeof online !== "undefined" && online) onlineLeave();
+    else {
+      if (checkTimer) { clearTimeout(checkTimer); checkTimer = null; }
+      state.overlay = "none"; clearPhone();
+      state.roomCode = ""; state.copyMessage = "";
+      state.nameInput = state.playerName;
+      state.screen = "start"; render();
+    }
+  }
   else if (action === "pick-contact") handlePickContact();
   else if (action === "use-phone-joker") {
     if (state.overlay === "whatsapp" && !state.jokersUsed.whatsapp) { state.jokersUsed.whatsapp = true; if (typeof online!=="undefined"&&online) onlineUseJoker(); else state.jokerCount += 1; }
@@ -5330,7 +5378,7 @@ function onlineLobbyHtml(){
   }else if(online.phase==='leaderboard'||online.phase==='roundEnd'){
     body=onlineLeaderboardHtml();
   }
-  return '<main class="page">'+smallTitleHtml()+
+  return '<main class="page">'+navBarHtml()+smallTitleHtml()+
     '<h2 class="font-display sky-text big-heading">Online-Raum</h2>'+body+
     (online.message&&online.phase==='lobby'?'<p class="room-error" role="alert">'+esc(online.message)+'</p>':'')+
     '<button type="button" class="ghost-btn secondary-btn" data-action="online-leave" aria-label="Raum verlassen">✕ Raum verlassen</button>'+
@@ -5362,7 +5410,7 @@ function onlineLeaderboardHtml(){
 }
 function onlineQuestionHtml(){
   var q=online.question; var me=myOnlinePlayer();
-  if(!q) return '<main class="page">'+smallTitleHtml()+'<p class="big-text">Einen Moment …</p></main>';
+  if(!q) return '<main class="page">'+navBarHtml()+smallTitleHtml()+'<p class="big-text">Einen Moment …</p></main>';
   var answered=(me&&me.answered)||state.selected!==null, out=me&&me.out;
   var answers=q.options.map(function(option,i){
     var removed=!!state.removed[i];
@@ -5377,7 +5425,7 @@ function onlineQuestionHtml(){
   if(out) footer='<p class="footer-note">Du bist für diese Runde raus und schaust zu. Nächste Runde bist du wieder dabei 🌙</p>';
   else if(answered) footer='<p class="footer-note">✓ Deine Antwort ist da. Warte auf die anderen …</p>';
   else footer='<p class="footer-note">Tippe auf deine Antwort. Joker benutzt: '+state.jokerCount+'</p>';
-  return '<div class="game-screen">'+
+  return '<div class="game-screen">'+navBarHtml()+
     '<div class="game-head"><p class="game-player">'+esc(state.playerName)+'</p>'+
     '<span class="round-pill font-display">Runde '+online.round+'</span>'+
     '<span class="step-info font-display">Stufe '+(online.step+1)+'/15</span>'+
