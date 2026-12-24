@@ -1,0 +1,2636 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#071633" />
+<meta name="description" content="Noor M.Hallah – Islam Quiz: Fragen über Islam und Koran, Hassanat-Punkte sammeln, Pokal gewinnen. Alleine oder mit Freunden über einen Raum-Code spielen." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Noor M.Hallah" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" href="data:," />
+<title>Noor M.Hallah – Islam Quiz</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --text:#fdf8ec; --dim:#b9c4e4; --gold:#d4af37; --gold-light:#f5d97e;
+    --sky:#38bdf8; --sky-light:#bae6fd; --sky-pale:#e0f2fe; --night:#071633; --night-deep:#03060f;
+    --green:#1fae7a; --red:#e0483e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--night-deep); color:var(--text);
+    -webkit-text-size-adjust:100%;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:default}
+  a{text-decoration:none}
+  .stage{
+    position:relative; min-height:100vh; min-height:100dvh; color:var(--text); overflow-x:hidden;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(38,84,196,.55), transparent 65%),
+      radial-gradient(ellipse 70% 40% at 50% 115%, rgba(56,189,248,.20), transparent 70%),
+      linear-gradient(180deg,#0a2150 0%,var(--night) 34%,var(--night-deep) 100%);
+  }
+  .stage::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 8%, rgba(186,230,253,.9), transparent 60%),
+      radial-gradient(1px 1px at 28% 18%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 6%, rgba(186,230,253,.8), transparent 60%),
+      radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,.65), transparent 60%),
+      radial-gradient(2px 2px at 79% 7%, rgba(186,230,253,.95), transparent 60%),
+      radial-gradient(1px 1px at 90% 20%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1px 1px at 6% 30%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(1.5px 1.5px at 95% 38%, rgba(186,230,253,.7), transparent 60%),
+      radial-gradient(1px 1px at 18% 46%, rgba(255,255,255,.45), transparent 60%),
+      radial-gradient(1px 1px at 84% 55%, rgba(255,255,255,.4), transparent 60%);
+  }
+  #app{position:relative;z-index:1}
+  .font-display{font-family:Georgia,"Times New Roman",Times,serif}
+  .gold-text{
+    background:linear-gradient(180deg,#fdf0bc 0%,var(--gold-light) 38%,var(--gold) 62%,#a37f22 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sky-text{
+    background:linear-gradient(180deg,#f0f9ff 0%,var(--sky-light) 45%,var(--sky) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sky-frame{
+    border:1.5px solid rgba(125,211,252,.8); border-radius:20px;
+    background:linear-gradient(180deg,rgba(16,38,88,.92),rgba(5,13,34,.94));
+    box-shadow:0 0 0 3px rgba(56,189,248,.18),0 18px 44px rgba(0,0,0,.55);
+  }
+  .sky-btn{
+    display:flex;align-items:center;justify-content:center;width:100%;
+    background:linear-gradient(180deg,#e0f2fe 0%,#7dd3fc 55%,#38bdf8 100%);
+    color:#082f49;font-weight:800;border:1px solid #e0f2fe;border-radius:999px;
+    box-shadow:0 6px 22px rgba(56,189,248,.4),inset 0 1px 0 rgba(255,255,255,.65);
+    min-height:48px;padding:12px 24px;text-align:center;
+  }
+  .sky-btn:active{transform:scale(.98)}
+  .sky-btn:disabled{opacity:.45;filter:grayscale(.5);box-shadow:none}
+  .ghost-btn{
+    display:flex;align-items:center;justify-content:center;width:100%;
+    border:1.5px solid rgba(125,211,252,.65);color:var(--sky-light);border-radius:999px;
+    background:rgba(7,22,51,.7);font-weight:700;min-height:48px;padding:12px 24px;text-align:center;
+  }
+  .ghost-btn:active{transform:scale(.98);background:rgba(56,189,248,.20)}
+  .ghost-btn:disabled{opacity:.5}
+  .text-input{
+    width:100%;border-radius:16px;border:1.5px solid rgba(125,211,252,.7);
+    background:rgba(3,8,24,.85);padding:14px 16px;font-size:18px;font-weight:600;
+    color:var(--text);outline:none;min-height:52px;
+  }
+  .text-input::placeholder{color:rgba(185,196,228,.55)}
+  .text-input:focus{border-color:var(--sky-light)}
+
+  /* ---------- Start / Pokal / Ergebnis ---------- */
+  .page{
+    max-width:36rem;margin:0 auto;padding:28px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .crescent{width:96px;height:96px}
+  .crescent-small{width:80px;height:80px}
+  .game-title{margin:8px 0 0;text-align:center;font-size:42px;font-weight:900;line-height:1.1}
+  @media(min-width:640px){.game-title{font-size:48px}}
+  .game-subtitle{margin:4px 0 0;text-align:center;font-size:20px;font-weight:700;letter-spacing:.04em;color:#9fd8ff}
+  .small-title{margin:0;text-align:center;font-size:24px;font-weight:900}
+  .small-subtitle{margin:2px 0 12px;text-align:center;font-size:16px;font-weight:700;letter-spacing:.04em;color:#9fd8ff}
+  /* Startbildschirm kompakt: alles Wichtige auf einen Blick, ohne Scrollen */
+  .start-page{padding-top:14px}
+  .start-page .crescent{width:58px;height:58px}
+  .start-page .game-title{margin-top:4px;font-size:37px}
+  @media(min-width:640px){.start-page .game-title{font-size:44px}}
+  .start-page .game-subtitle{margin-top:2px;font-size:17px}
+  .intro{margin:6px 0 0;max-width:28rem;text-align:center;font-size:13px;font-weight:600;line-height:1.4;color:var(--sky-light)}
+  .round-chips{margin-top:12px;display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px;font-weight:700}
+  .round-chip{border-radius:14px;border:1px solid rgba(125,211,252,.45);background:rgba(5,13,34,.65);padding:8px 4px}
+  .round-chip b{display:block;color:var(--sky-light)}
+  .round-chip span{display:block;font-size:11px;line-height:1.3;font-weight:600;color:var(--dim)}
+  .points-note{margin:6px 0 0;text-align:center;font-size:12.5px;line-height:1.4;color:var(--dim)}
+  .offline-note{
+    margin-top:10px;width:100%;border-radius:14px;border:1.5px solid rgba(125,211,252,.8);
+    background:rgba(56,189,248,.14);padding:9px 12px;text-align:center;
+    font-size:13px;font-weight:800;line-height:1.4;color:var(--sky-pale);
+  }
+  .card{margin-top:14px;width:100%;padding:16px 18px}
+  .card label,.field-label{display:block;font-size:18px;font-weight:700;color:var(--sky-light)}
+  .card .hint{margin:2px 0 0;font-size:13.5px;color:var(--dim)}
+  .card .text-input{margin-top:10px;min-height:50px;padding:12px 16px}
+  .error{margin:8px 0 0;font-size:14px;font-weight:700;color:#ffb3ab}
+  .start-btn{margin-top:12px;padding:14px 24px;font-size:20px}
+  .start-actions{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .start-actions .ghost-btn{margin:0;padding:10px 8px;font-size:14px;line-height:1.25}
+  .joker-row{margin-top:14px;display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:8px}
+  .joker-note{margin:6px 0 0;text-align:center;font-size:13px;color:var(--dim)}
+  .results-card{margin-top:16px;width:100%;padding:16px 20px}
+  .results-card h2,.results-card h3{margin:0;font-size:20px}
+  .results-empty{margin:8px 0 0;font-size:14px;color:var(--dim)}
+  .result-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(125,211,252,.18)}
+  .result-row:last-child{border-bottom:none}
+  .result-avatar{
+    flex:none;width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(125,211,252,.6);background:rgba(7,22,51,.8);font-weight:700;color:var(--sky-light);
+  }
+  .result-main{flex:1;min-width:0}
+  .result-name{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .result-name.me{color:var(--sky-light)}
+  .result-sub{display:block;font-size:12px;color:var(--dim)}
+  .result-points{flex:none;font-weight:700;color:var(--sky-light)}
+  .mosque{pointer-events:none;margin-top:32px;width:100%;max-width:36rem;opacity:.9}
+  .trophy-wrap{position:relative}
+  .trophy{width:112px;height:112px;display:block}
+  .sparkle{position:absolute;color:var(--sky-light)}
+  .big-heading{margin:12px 0 0;text-align:center;font-size:36px;font-weight:900;line-height:1.15}
+  .big-text{margin:8px 0 0;text-align:center;font-size:18px;line-height:1.5;color:var(--dim)}
+  .score-card{margin-top:24px;width:100%;padding:20px;text-align:center}
+  .score-card.tight{margin-top:16px;padding:16px}
+  .score-kicker{margin:0;font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#9fd8ff}
+  .score-points{margin:4px 0 0;font-size:48px;font-weight:900;line-height:1.1}
+  .score-label{margin:4px 0 0;font-weight:700;color:var(--sky-light)}
+  .score-sub{margin:8px 0 0;line-height:1.5;color:var(--dim)}
+  .next-round-btn{margin-top:16px;padding:14px 24px;font-size:20px}
+  .again-btn{margin-top:20px;padding:16px 24px;font-size:20px}
+  .secondary-btn{margin-top:12px}
+
+  /* ---------- Joker ---------- */
+  .joker-btn{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:58px;padding:6px 2px;border-radius:16px;border:1.5px solid rgba(125,211,252,.85);
+    background:radial-gradient(ellipse at 50% 0%,rgba(56,106,214,.55),rgba(7,22,51,.95) 75%);
+    color:var(--sky-light);font-weight:800;
+    box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(224,242,254,.4);
+  }
+  .joker-btn:active{transform:scale(.96)}
+  .joker-btn svg{width:24px;height:24px}
+  .joker-fifty{font-size:18px;font-weight:900;line-height:24px}
+  .joker-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+  .joker-used{opacity:.42;filter:grayscale(.85);border-color:rgba(150,160,190,.5)}
+  .joker-used::after{
+    content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:27px;font-weight:900;color:#ff8a80;text-shadow:0 2px 8px rgba(0,0,0,.8);
+  }
+
+  /* ---------- Spielbildschirm: alles auf einen Blick, kein Scrollen ---------- */
+  .game-screen{
+    max-width:64rem;margin:0 auto;height:100vh;height:100dvh;
+    display:flex;flex-direction:column;
+    padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .game-head{flex:none;display:flex;align-items:center;gap:6px;min-height:36px}
+  .game-player{flex:1;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .round-pill{
+    flex:none;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:900;color:#082f49;
+    background:linear-gradient(90deg,#e0f2fe,#7dd3fc);
+  }
+  .step-info{flex:none;font-size:13px;font-weight:700;color:var(--sky-light)}
+  .quit-btn{
+    flex:none;min-height:36px;padding:4px 10px;border-radius:999px;
+    border:1.5px solid rgba(125,211,252,.55);background:rgba(7,22,51,.7);
+    color:var(--sky-light);font-size:13px;font-weight:800;
+  }
+  .quit-btn:active{background:rgba(56,189,248,.22)}
+  .game-jokers{margin-top:8px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .game-jokers .joker-btn{min-height:50px;padding:4px 2px;border-radius:14px}
+  .game-jokers .joker-btn svg{width:20px;height:20px}
+  .game-jokers .joker-fifty{font-size:16px;line-height:20px}
+  .ladder-strip-btn{
+    margin-top:8px;display:block;width:100%;flex:none;border-radius:16px;text-align:left;
+    border:1px solid rgba(125,211,252,.35);background:rgba(5,13,34,.65);padding:6px 12px;min-height:44px;color:var(--text);
+  }
+  .ladder-strip{display:flex;align-items:center;gap:4px}
+  .ladder-strip-step{flex:1 1 0;height:8px;border-radius:999px;background:rgba(120,160,255,.22);border:1px solid rgba(120,160,255,.35)}
+  .ladder-strip-done{background:linear-gradient(90deg,#0284c7,var(--sky-light));border-color:var(--sky-light)}
+  .ladder-strip-current{background:#e0f2fe;border-color:#fff;box-shadow:0 0 12px rgba(125,211,252,.95);height:11px}
+  .ladder-strip-safety{border-color:#9fd8ff}
+  .ladder-strip-trophy{margin-left:4px;font-size:14px;line-height:1}
+  .ladder-strip-text{margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;line-height:1.25;color:var(--dim)}
+  .ladder-strip-text .left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ladder-strip-text .pts{color:var(--sky-light)}
+  .ladder-strip-text .more{flex:none}
+  .game-columns{flex:1;min-height:0;margin-top:8px;display:grid;grid-template-columns:1fr}
+  .game-main{min-height:0;display:flex;flex-direction:column}
+  .question-card{flex:none;padding:12px 16px}
+  .question-kicker{margin:0;text-align:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.16em;color:#9fd8ff}
+  .question-text{margin:4px 0 0;text-align:center;font-size:21px;font-weight:700;line-height:1.25}
+  .answers-grid{
+    margin-top:10px;flex:1 1 auto;min-height:0;max-height:380px;
+    display:grid;gap:8px;grid-template-rows:repeat(4,minmax(48px,1fr));
+  }
+  @media(min-width:640px){
+    .answers-grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(48px,1fr));max-height:240px}
+  }
+  .answer-btn{
+    position:relative;width:100%;height:100%;min-height:48px;text-align:left;
+    padding:8px 12px 8px 46px;border-radius:14px;border:1.5px solid rgba(120,160,255,.45);
+    background:linear-gradient(180deg,rgba(18,44,102,.95),rgba(6,17,44,.97));
+    color:var(--text);font-size:16px;font-weight:600;line-height:1.3;
+    box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;align-items:center;
+  }
+  .answer-btn:not(:disabled):active{transform:scale(.99);border-color:var(--sky)}
+  .answer-letter{
+    position:absolute;left:10px;top:50%;transform:translateY(-50%);width:27px;height:27px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:800;font-size:15px;
+    color:#082f49;background:linear-gradient(180deg,#e0f2fe,#38bdf8);border:1px solid #e0f2fe;
+  }
+  .answer-removed{opacity:.22}
+  .answer-removed .answer-text,.answer-removed .answer-letter{visibility:hidden}
+  .answer-selected{border-color:var(--sky-light);background:linear-gradient(180deg,rgba(2,132,199,.97),rgba(7,89,133,.98))}
+  .answer-correct{border-color:#7fe7bd;background:linear-gradient(180deg,rgba(18,122,82,.97),rgba(8,74,50,.98));box-shadow:0 0 22px rgba(31,174,122,.55)}
+  .answer-wrong{border-color:#ff9a92;background:linear-gradient(180deg,rgba(150,40,34,.97),rgba(92,22,18,.98));box-shadow:0 0 22px rgba(224,72,62,.5)}
+  @keyframes answerPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+  .answer-checking{animation:answerPulse .45s ease-in-out 3}
+  .checking-text{margin:auto 0 0;padding-top:8px;flex:none;text-align:center;font-size:16px;font-weight:700;color:var(--sky-light)}
+  .feedback-card{margin-top:auto;flex:none;padding:12px 16px}
+  .feedback-card h3{margin:0;font-size:20px;font-weight:900;line-height:1.25}
+  .feedback-good{color:#7fe7bd}
+  .feedback-bad{color:#ffb3ab}
+  .feedback-line{margin:2px 0 0;font-size:15px;font-weight:700;line-height:1.35;color:var(--sky-light)}
+  .feedback-explanation{margin:4px 0 0;font-size:15px;line-height:1.4;color:var(--dim);max-height:4.2em;overflow-y:auto;overscroll-behavior:contain}
+  .game-footer{flex:none;padding-top:8px}
+  .footer-note{margin:0;padding:4px 0;text-align:center;font-size:13px;font-weight:600;color:var(--dim)}
+  .weiter-btn{padding:14px 24px;font-size:18px}
+  .ladder-aside{display:none}
+  @media(min-width:1024px){
+    .game-columns{grid-template-columns:1fr 17rem;gap:16px}
+    .ladder-aside{display:block;min-height:0;overflow-y:auto;padding:16px}
+    .ladder-aside h3{margin:0 0 8px;text-align:center;font-size:18px}
+    .ladder-aside .aside-note{margin:8px 0 0;text-align:center;font-size:12px;line-height:1.5;color:var(--dim)}
+  }
+  /* Nach dem Antworten kompakter, damit Erklärung und Weiter-Knopf sichtbar sind */
+  .game-revealed .question-card{padding-top:8px;padding-bottom:8px}
+  .game-revealed .question-text{font-size:17px}
+  .game-revealed .answers-grid{max-height:260px;grid-template-rows:repeat(4,minmax(44px,1fr))}
+  @media(min-width:640px){.game-revealed .answers-grid{max-height:170px;grid-template-rows:repeat(2,minmax(44px,1fr))}}
+  .game-revealed .answer-btn{min-height:44px;font-size:15px}
+  @media(min-height:800px){
+    .game-jokers .joker-btn{min-height:58px}
+    .question-text{font-size:23px}
+    .game-revealed .question-text{font-size:19px}
+  }
+  @media(max-height:720px){
+    .game-screen{padding-top:6px}
+    .game-jokers .joker-btn{min-height:44px}
+    .game-jokers .joker-btn svg{width:18px;height:18px}
+    .question-card{padding-top:8px;padding-bottom:8px}
+    .question-text{font-size:18px}
+    .game-revealed .question-text{font-size:16px}
+    .answers-grid{gap:6px;grid-template-rows:repeat(4,minmax(44px,1fr))}
+    .game-revealed .answers-grid{grid-template-rows:repeat(4,minmax(42px,1fr))}
+    .answer-btn{min-height:44px;font-size:15px}
+    .feedback-explanation{max-height:3.4em;font-size:14px}
+  }
+  @media(max-height:500px) and (orientation:landscape){
+    .game-jokers .joker-btn{min-height:40px}
+    .ladder-strip-btn{display:none}
+    .question-text{font-size:17px}
+    .game-revealed .question-text{font-size:16px}
+    .answers-grid{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(42px,1fr));max-height:none}
+    .game-revealed .answers-grid{grid-template-rows:repeat(2,minmax(40px,1fr))}
+    .feedback-explanation{max-height:2.6em}
+  }
+
+  /* ---------- Leiter ---------- */
+  .ladder-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+  .ladder-row{display:flex;align-items:center;gap:10px;padding:5px 12px;border-radius:999px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .ladder-row .num{width:28px;flex:none;text-align:right;font-weight:700}
+  .ladder-row .pts{flex:1;font-weight:600}
+  .ladder-row-done{color:var(--sky-light)}
+  .ladder-row-current{color:#082f49;font-weight:900;background:linear-gradient(90deg,#e0f2fe,#7dd3fc,#38bdf8);box-shadow:0 0 18px rgba(56,189,248,.55)}
+  .ladder-row-safety{color:#9fd8ff;font-weight:800}
+  .ladder-row-safety.ladder-row-current{color:#082f49}
+  .safety-badge{flex:none;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;background:rgba(159,216,255,.16);color:#9fd8ff}
+  .ladder-row-current .safety-badge{background:#082f49;color:#bae6fd}
+
+  /* ---------- Fenster über dem Spiel, alle mit großem ✕ ---------- */
+  .overlay-backdrop{
+    position:fixed;inset:0;z-index:50;background:rgba(2,5,14,.78);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .overlay-panel{width:100%;max-width:30rem;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:20px}
+  .overlay-head{margin-bottom:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .overlay-head h2{margin:0;font-size:24px}
+  .close-x{
+    flex:none;width:48px;height:48px;min-height:48px;border-radius:999px;border:2px solid var(--sky);
+    background:rgba(7,22,51,.9);color:var(--sky-light);font-size:22px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .close-x:active{background:rgba(56,189,248,.25);transform:scale(.95)}
+  .overlay-text{line-height:1.6;color:var(--dim)}
+  .overlay-text p{margin:0 0 12px}
+  .overlay-text strong{color:var(--text)}
+  .overlay-text ul{margin:0 0 12px;padding-left:20px}
+  .overlay-text li{margin-bottom:4px}
+  .overlay-action{margin-top:20px;padding:14px 24px;font-size:18px}
+  .tipp-text{margin:0;font-size:18px;line-height:1.6}
+  .phone-fields{margin-top:16px}
+  .or-text{margin:12px 0 0;text-align:center;font-size:14px;font-weight:700;color:var(--dim)}
+  .phone-fields .field-label{margin-top:8px;font-size:16px}
+  .phone-fields .text-input{margin-top:8px}
+  .contact-badge{display:inline-block;margin-top:8px;border-radius:999px;background:rgba(56,189,248,.18);padding:4px 12px;font-size:14px;font-weight:800;color:var(--sky-light)}
+  .contact-message{margin:12px 0 0;border-radius:16px;border:1px solid rgba(125,211,252,.45);background:rgba(7,22,51,.85);padding:12px;font-size:15px;line-height:1.6}
+  .not-stored{margin:8px 0 0;font-size:14px;color:var(--dim)}
+  .not-stored strong{color:var(--text)}
+  .phone-action{margin-top:16px;padding:16px 24px;font-size:18px}
+  .phone-hint{margin:8px 0 0;text-align:center;font-size:14px;font-weight:700;color:var(--sky-light)}
+  .share-alt{margin-top:12px}
+  .message-label{margin:16px 0 0;font-size:14px;font-weight:700;color:var(--sky-light)}
+  .message-box{margin-top:8px;white-space:pre-wrap;border-radius:16px;border:1px solid rgba(125,211,252,.4);background:rgba(3,8,24,.85);padding:16px;font-size:15px;line-height:1.6}
+  .back-btn{margin-top:12px}
+  .ladder-intro{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--dim)}
+  .quit-text{margin:0;line-height:1.6;color:var(--dim)}
+  .quit-text strong{color:var(--sky-light)}
+
+  @keyframes trophyIn{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+  .trophy-in{animation:trophyIn .8s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 14px rgba(125,211,252,.55))}50%{filter:drop-shadow(0 0 34px rgba(125,211,252,.95))}}
+  .trophy-glow{animation:glowPulse 2.2s ease-in-out infinite}
+  @keyframes riseIn{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .rise-in{animation:riseIn .45s ease both}
+  @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  .twinkle{animation:twinkle 1.8s ease-in-out infinite}
+  @media(prefers-reduced-motion:reduce){
+    .trophy-in,.trophy-glow,.rise-in,.twinkle,.answer-checking{animation:none}
+  }
+
+  /* Freunde-Raum */
+  .room-divider{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--dim);font-size:13px}
+  .room-divider::before,.room-divider::after{content:"";flex:1;height:1px;background:rgba(125,211,252,.35)}
+  .room-title{margin:6px 0 2px;font-size:19px;text-align:center}
+  .room-note{margin:0 0 10px;color:var(--dim);font-size:13.5px;line-height:1.45;text-align:center}
+  .room-create{width:100%}
+  .room-join{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px}
+  .room-join .text-input{margin:0!important;text-transform:uppercase;letter-spacing:.18em;text-align:center;font-weight:700}
+  .room-join .ghost-btn{margin:0;padding:10px 16px;white-space:nowrap}
+  .room-error{margin:8px 0 0;color:#fda4af;font-size:14px;text-align:center}
+  .lobby-code{margin:14px auto 4px;padding:16px 10px;max-width:340px;border:2px dashed rgba(212,175,55,.75);border-radius:18px;background:rgba(3,6,15,.55);text-align:center}
+  .lobby-code-label{margin:0;color:var(--dim);font-size:13px}
+  .lobby-code-value{margin:2px 0 0;font-size:44px;letter-spacing:.22em;font-weight:700}
+  .lobby-steps{margin:16px auto 0;max-width:420px;text-align:left;color:var(--dim);font-size:15px;line-height:1.55;padding-left:22px}
+  .lobby-steps b{color:var(--text)}
+  .lobby-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;width:100%;max-width:440px}
+  .lobby-actions .ghost-btn{margin:0;padding:12px 8px}
+  .copy-ok{margin:10px 0 0;color:#6ee7b7;font-size:14px;text-align:center;min-height:20px}
+  .room-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(212,175,55,.6);border-radius:999px;color:var(--gold-light);font-size:12.5px;font-weight:700;letter-spacing:.06em}
+  .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;width:100%}
+  .result-actions .ghost-btn{margin:0;padding:12px 8px}
+  a.ghost-btn{display:flex;align-items:center;justify-content:center;text-align:center}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="app"></div>
+</div>
+<div id="overlay-root"></div>
+<script>
+"use strict";
+/* Noor M.Hallah – Offline-Datei zum Alleine-Spielen.
+   Alles ist in dieser einen Datei: keine Bilder, keine Schriften,
+   keine Internet-Verbindung nötig. Nur WhatsApp- und Anruf-Joker
+   öffnen auf Wunsch WhatsApp oder das Telefon. */
+
+var EASY = [
+  {
+    category: "Islam & Ramadan",
+    question: "In welchem Monat fasten die Muslime?",
+    options: ["Ramadan", "Muharram", "Schawwal", "Radschab"],
+    correct: 0,
+    hint: "Dieser Monat ist der neunte Monat im islamischen Kalender.",
+    explanation: "Im Ramadan fasten Muslime von der Morgendämmerung bis zum Sonnenuntergang.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie heißt das heilige Buch der Muslime?",
+    options: ["Die Bibel", "Der Koran", "Die Tora", "Die Psalmen"],
+    correct: 1,
+    hint: "Es wurde dem Propheten Mohammed ﷺ offenbart.",
+    explanation: "Der Koran ist das heilige Buch des Islam und wurde auf Arabisch offenbart.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "In welcher Stadt steht die Kaaba?",
+    options: ["Medina", "Jerusalem", "Mekka", "Kairo"],
+    correct: 2,
+    hint: "Es ist die Geburtsstadt des Propheten Mohammed ﷺ.",
+    explanation: "Die Kaaba steht in Mekka, in der großen Moschee Masjid al-Haram.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "In welcher Stadt wurde der Prophet Mohammed ﷺ geboren?",
+    options: ["Medina", "Mekka", "Taif", "Damaskus"],
+    correct: 1,
+    hint: "Dort steht auch die Kaaba.",
+    explanation: "Der Prophet Mohammed ﷺ wurde in Mekka geboren.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie viele Säulen hat der Islam?",
+    options: ["Drei", "Vier", "Fünf", "Sieben"],
+    correct: 2,
+    hint: "Genauso viele wie die Pflichtgebete am Tag.",
+    explanation: "Die fünf Säulen sind: Schahada, Gebet, Zakat, Fasten im Ramadan und Haddsch.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt das Essen am Abend, mit dem man das Fasten bricht?",
+    options: ["Suhur", "Iftar", "Dschumu'a", "Tarawih"],
+    correct: 1,
+    hint: "Man beginnt es oft mit Datteln und Wasser.",
+    explanation: "Das Fastenbrechen am Abend heißt Iftar.",
+  },
+  {
+    category: "Der Koran",
+    question: "Mit welcher Sure beginnt der Koran?",
+    options: ["Al-Baqara", "Ya-Sin", "Al-Fatiha", "Al-Ikhlas"],
+    correct: 2,
+    hint: "Ihr Name bedeutet „Die Eröffnende“.",
+    explanation: "Die erste Sure des Korans ist Al-Fatiha, „Die Eröffnende“.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "In welche Richtung beten die Muslime?",
+    options: ["Nach Norden", "Zur Kaaba in Mekka", "Zur Sonne", "Nach Osten"],
+    correct: 1,
+    hint: "Diese Gebetsrichtung heißt Qibla.",
+    explanation: "Muslime beten in Richtung der Kaaba in Mekka. Das heißt Qibla.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer war der erste Kalif nach dem Propheten Mohammed ﷺ?",
+    options: ["Umar ibn al-Khattab", "Ali ibn Abi Talib", "Abu Bakr as-Siddiq", "Uthman ibn Affan"],
+    correct: 2,
+    hint: "Er war der engste Freund des Propheten ﷺ und begleitete ihn auf der Hidschra.",
+    explanation: "Abu Bakr as-Siddiq (möge Allah mit ihm zufrieden sein) war der erste Kalif.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie viele Pflichtgebete beten Muslime jeden Tag?",
+    options: ["Drei", "Fünf", "Sechs", "Zehn"],
+    correct: 1,
+    hint: "Fadschr, Dhuhr, Asr, Maghrib und Ischa.",
+    explanation: "Muslime beten fünf Pflichtgebete am Tag.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt das Fest direkt nach dem Ramadan?",
+    options: ["Eid al-Adha", "Eid al-Fitr", "Aschura", "Mawlid"],
+    correct: 1,
+    hint: "Es heißt auch Fest des Fastenbrechens.",
+    explanation: "Nach dem Ramadan feiern Muslime Eid al-Fitr, das Fest des Fastenbrechens.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie hieß die Mutter des Propheten Mohammed ﷺ?",
+    options: ["Khadidscha", "Amina", "Fatima", "Halima"],
+    correct: 1,
+    hint: "Halima war seine Amme, nicht seine Mutter.",
+    explanation: "Die Mutter des Propheten Mohammed ﷺ hieß Amina bint Wahb.",
+  },
+  {
+    category: "Der Koran",
+    question: "In welcher Sprache wurde der Koran offenbart?",
+    options: ["Türkisch", "Persisch", "Arabisch", "Hebräisch"],
+    correct: 2,
+    hint: "Es ist die Sprache, in der auch das Gebet gesprochen wird.",
+    explanation: "Der Koran wurde auf Arabisch offenbart.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wie heißt das besondere Wasser in Mekka nahe der Kaaba?",
+    options: ["Nilwasser", "Zamzam", "Euphrat", "Kawthar"],
+    correct: 1,
+    hint: "Pilger trinken es gern und nehmen es mit nach Hause.",
+    explanation: "Das Wasser heißt Zamzam. Die Quelle ist nahe bei der Kaaba in Mekka.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt das Essen vor Sonnenaufgang im Ramadan?",
+    options: ["Iftar", "Suhur", "Suhoor-Fest", "Wudu"],
+    correct: 1,
+    hint: "Man isst es noch in der Nacht, vor dem Fadschr-Gebet.",
+    explanation: "Das Essen vor der Morgendämmerung heißt Suhur.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wer war nach islamischem Glauben der erste Prophet?",
+    options: ["Nuh (Noah)", "Ibrahim (Abraham)", "Adam", "Musa (Moses)"],
+    correct: 2,
+    hint: "Er war auch der erste Mensch.",
+    explanation: "Adam (Friede sei mit ihm) war der erste Mensch und der erste Prophet.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer war der Cousin und Schwiegersohn des Propheten Mohammed ﷺ?",
+    options: ["Ali ibn Abi Talib", "Bilal ibn Rabah", "Salman al-Farisi", "Hamza ibn Abd al-Muttalib"],
+    correct: 0,
+    hint: "Er heiratete Fatima, die Tochter des Propheten ﷺ.",
+    explanation: "Ali ibn Abi Talib (möge Allah mit ihm zufrieden sein) war Cousin und Schwiegersohn des Propheten ﷺ.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie heißt der Engel, der dem Propheten Mohammed ﷺ die Offenbarung brachte?",
+    options: ["Mikail", "Israfil", "Dschibril", "Ridwan"],
+    correct: 2,
+    hint: "Auf Deutsch nennt man ihn Gabriel.",
+    explanation: "Der Engel Dschibril (Gabriel) brachte die Offenbarung des Korans.",
+  },
+];
+var MEDIUM = [
+  {
+    category: "Der Koran",
+    question: "Wie viele Suren hat der Koran?",
+    options: ["99", "114", "120", "86"],
+    correct: 1,
+    hint: "Es sind mehr als hundert, aber weniger als 120.",
+    explanation: "Der Koran hat 114 Suren.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie alt war der Prophet Mohammed ﷺ, als die erste Offenbarung kam?",
+    options: ["25 Jahre", "33 Jahre", "40 Jahre", "50 Jahre"],
+    correct: 2,
+    hint: "Er war in der Höhle Hira, als der Engel kam.",
+    explanation: "Der Prophet Mohammed ﷺ war 40 Jahre alt, als die erste Offenbarung in der Höhle Hira kam.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Kalif ließ den Koran in einem einheitlichen Buch zusammenstellen?",
+    options: ["Abu Bakr", "Umar ibn al-Khattab", "Uthman ibn Affan", "Ali ibn Abi Talib"],
+    correct: 2,
+    hint: "Darum nennt man diese Koran-Ausgabe auch nach ihm.",
+    explanation: "Uthman ibn Affan (möge Allah mit ihm zufrieden sein) ließ den Koran einheitlich zusammenstellen.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "In welcher Höhle erhielt der Prophet Mohammed ﷺ die erste Offenbarung?",
+    options: ["Höhle Thaur", "Höhle Hira", "Höhle der Siebenschläfer", "Höhle Nur"],
+    correct: 1,
+    hint: "Die Höhle liegt auf dem Berg des Lichts nahe Mekka.",
+    explanation: "Die erste Offenbarung kam in der Höhle Hira auf dem Berg Dschabal an-Nur.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Welche Nacht im Ramadan ist besser als tausend Monate?",
+    options: ["Laylat al-Qadr", "Laylat al-Bara'a", "Die Nacht von Aschura", "Die erste Nacht"],
+    correct: 0,
+    hint: "In dieser Nacht begann die Offenbarung des Korans.",
+    explanation: "Laylat al-Qadr, die Nacht der Bestimmung, ist besser als tausend Monate.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt die große Pilgerfahrt nach Mekka?",
+    options: ["Umra", "Haddsch", "Ziyara", "Hidschra"],
+    correct: 1,
+    hint: "Sie findet im Monat Dhul-Hiddscha statt.",
+    explanation: "Die große Pilgerfahrt nach Mekka heißt Haddsch.",
+  },
+  {
+    category: "Der Koran",
+    question: "Welche ist die längste Sure im Koran?",
+    options: ["Al-Imran", "An-Nisa", "Al-Baqara", "Al-Ma'ida"],
+    correct: 2,
+    hint: "Ihr Name bedeutet „Die Kuh“.",
+    explanation: "Al-Baqara ist mit 286 Versen die längste Sure des Korans.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie hieß die erste Frau des Propheten Mohammed ﷺ?",
+    options: ["Aischa", "Khadidscha", "Hafsa", "Maymuna"],
+    correct: 1,
+    hint: "Sie glaubte als Erste an seine Botschaft.",
+    explanation: "Khadidscha bint Khuwaylid (möge Allah mit ihr zufrieden sein) war die erste Frau des Propheten ﷺ.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer war der erste Gebetsrufer (Mu'addhin) im Islam?",
+    options: ["Bilal ibn Rabah", "Zayd ibn Haritha", "Ammar ibn Yasir", "Talha ibn Ubaydullah"],
+    correct: 0,
+    hint: "Er rief in Medina zum Gebet.",
+    explanation: "Bilal ibn Rabah (möge Allah mit ihm zufrieden sein) war der erste Mu'addhin.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Zwischen welchen zwei Hügeln laufen die Pilger beim Sa'i hin und her?",
+    options: ["Arafat und Mina", "Safa und Marwa", "Hira und Thaur", "Uhud und Badr"],
+    correct: 1,
+    hint: "Dort suchte Hadschar nach Wasser für ihren Sohn Isma'il.",
+    explanation: "Beim Sa'i laufen die Pilger siebenmal zwischen Safa und Marwa.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Der Ramadan ist der wievielte Monat im islamischen Kalender?",
+    options: ["Der 7.", "Der 8.", "Der 9.", "Der 10."],
+    correct: 2,
+    hint: "Danach kommt der Monat Schawwal mit dem Fest.",
+    explanation: "Der Ramadan ist der neunte Monat des islamischen Kalenders.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt die Pflichtabgabe, die Muslime für die Armen geben?",
+    options: ["Sadaqa", "Zakat", "Kaffara", "Waqf"],
+    correct: 1,
+    hint: "Sie ist eine der fünf Säulen des Islam.",
+    explanation: "Die Zakat ist die Pflichtabgabe für Bedürftige und eine der fünf Säulen.",
+  },
+  {
+    category: "Der Koran",
+    question: "Welche ist die kürzeste Sure im Koran?",
+    options: ["Al-Ikhlas", "Al-Kawthar", "An-Nasr", "Al-Asr"],
+    correct: 1,
+    hint: "Sie hat nur drei Verse.",
+    explanation: "Al-Kawthar ist mit drei Versen die kürzeste Sure des Korans.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "In welche Stadt wanderte der Prophet Mohammed ﷺ bei der Hidschra aus?",
+    options: ["Taif", "Jerusalem", "Medina", "Jemen"],
+    correct: 2,
+    hint: "Die Stadt hieß früher Yathrib.",
+    explanation: "Bei der Hidschra wanderte der Prophet ﷺ von Mekka nach Medina aus.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer begleitete den Propheten Mohammed ﷺ auf der Hidschra nach Medina?",
+    options: ["Umar ibn al-Khattab", "Abu Bakr as-Siddiq", "Ali ibn Abi Talib", "Hamza ibn Abd al-Muttalib"],
+    correct: 1,
+    hint: "Er war später der erste Kalif.",
+    explanation: "Abu Bakr as-Siddiq begleitete den Propheten ﷺ auf der Hidschra.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wie heißt der schwarze Stein an der Ecke der Kaaba?",
+    options: ["Hadschar al-Aswad", "Maqam Ibrahim", "Rukn Yamani", "Multazam"],
+    correct: 0,
+    hint: "Pilger versuchen, ihn beim Tawaf zu berühren oder zu küssen.",
+    explanation: "Der schwarze Stein an der Kaaba heißt Hadschar al-Aswad.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt das große Gebet am Freitagmittag?",
+    options: ["Tarawih", "Dschumu'a", "Witr", "Istisqa"],
+    correct: 1,
+    hint: "Vor dem Gebet gibt es eine Predigt, die Khutba.",
+    explanation: "Das Freitagsgebet heißt Dschumu'a.",
+  },
+  {
+    category: "Der Koran",
+    question: "Welche Sure erzählt ausführlich die Geschichte des Propheten Yusuf?",
+    options: ["Sure Maryam", "Sure Yusuf", "Sure Hud", "Sure Al-Kahf"],
+    correct: 1,
+    hint: "Die Sure trägt seinen Namen und ist die zwölfte Sure.",
+    explanation: "Die zwölfte Sure, Sure Yusuf, erzählt seine Geschichte.",
+  },
+];
+var HARD = [
+  {
+    category: "Der Koran",
+    question: "In wie viele Teile (Dschuz') ist der Koran eingeteilt?",
+    options: ["20", "25", "30", "40"],
+    correct: 2,
+    hint: "Viele lesen im Ramadan jeden Tag einen Teil.",
+    explanation: "Der Koran ist in 30 Teile (Dschuz') eingeteilt.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Sahabi wird „Schwert Allahs“ genannt?",
+    options: ["Khalid ibn al-Walid", "Sa'd ibn Abi Waqqas", "Zubayr ibn al-Awwam", "Mus'ab ibn Umayr"],
+    correct: 0,
+    hint: "Er war ein berühmter Heerführer der Muslime.",
+    explanation: "Khalid ibn al-Walid (möge Allah mit ihm zufrieden sein) wird „Schwert Allahs“ genannt.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "In welchem Jahr nach Christus fand die Hidschra nach Medina statt?",
+    options: ["610", "622", "632", "570"],
+    correct: 1,
+    hint: "Mit diesem Jahr beginnt die islamische Zeitrechnung.",
+    explanation: "Die Hidschra fand im Jahr 622 statt. Damit beginnt die islamische Zeitrechnung.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wie oft umrunden die Pilger die Kaaba beim Tawaf?",
+    options: ["Dreimal", "Fünfmal", "Siebenmal", "Zehnmal"],
+    correct: 2,
+    hint: "Genauso oft wie der Lauf zwischen Safa und Marwa.",
+    explanation: "Beim Tawaf umrunden die Pilger die Kaaba siebenmal.",
+  },
+  {
+    category: "Der Koran",
+    question: "Mit welchem Wort beginnt die erste Offenbarung an den Propheten Mohammed ﷺ?",
+    options: ["Bismillah", "Iqra (Lies!)", "Alhamdulillah", "Qul (Sprich!)"],
+    correct: 1,
+    hint: "Es steht am Anfang der Sure Al-'Alaq.",
+    explanation: "Die erste Offenbarung begann mit „Iqra“ – „Lies im Namen deines Herrn“.",
+  },
+  {
+    category: "Der Koran",
+    question: "Welche Sure beginnt nicht mit „Bismillah ar-Rahman ar-Rahim“?",
+    options: ["Al-Anfal", "At-Tauba", "Al-Hudschurat", "Al-Mulk"],
+    correct: 1,
+    hint: "Es ist die neunte Sure des Korans.",
+    explanation: "Sure At-Tauba (die neunte Sure) beginnt ohne Bismillah.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welchen Sahabi nannte der Prophet Mohammed ﷺ den „Vertrauenswürdigen dieser Umma“?",
+    options: ["Abu Ubayda ibn al-Dscharrah", "Abdullah ibn Mas'ud", "Mu'adh ibn Dschabal", "Salman al-Farisi"],
+    correct: 0,
+    hint: "Er gehörte zu den ersten Muslimen in Mekka.",
+    explanation: "Abu Ubayda ibn al-Dscharrah (möge Allah mit ihm zufrieden sein) wurde „Amin dieser Umma“ genannt.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie hieß der Großvater des Propheten Mohammed ﷺ, der ihn als Kind aufzog?",
+    options: ["Abu Talib", "Abd al-Muttalib", "Hashim", "Abdullah"],
+    correct: 1,
+    hint: "Abdullah war sein Vater, Abu Talib sein Onkel.",
+    explanation: "Sein Großvater Abd al-Muttalib zog den Propheten ﷺ als Kind auf.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "In welchem Monat fand die Schlacht von Badr statt?",
+    options: ["Muharram", "Ramadan", "Safar", "Dhul-Hiddscha"],
+    correct: 1,
+    hint: "Die Muslime fasteten in diesem Monat.",
+    explanation: "Die Schlacht von Badr war im Ramadan des zweiten Jahres nach der Hidschra.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wo stehen die Pilger am 9. Dhul-Hiddscha beim Haddsch im Gebet (Wuquf)?",
+    options: ["In Mina", "In Muzdalifa", "Am Berg Arafat", "In der Höhle Hira"],
+    correct: 2,
+    hint: "Dieser Tag heißt auch Tag von Arafat.",
+    explanation: "Am 9. Dhul-Hiddscha stehen die Pilger am Berg Arafat im Gebet.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie viele Verse hat die Sure Al-Fatiha?",
+    options: ["5", "6", "7", "10"],
+    correct: 2,
+    hint: "Man nennt sie auch „die sieben oft Wiederholten“.",
+    explanation: "Al-Fatiha hat sieben Verse und wird in jedem Gebet gelesen.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Muslime glauben an Allah, Seine Engel, Seine Bücher, Seine Propheten, den Jüngsten Tag und …?",
+    options: ["An die Sterne", "An die göttliche Bestimmung (Qadar)", "An Glücksbringer", "An Träume"],
+    correct: 1,
+    hint: "Das sind die sechs Glaubensartikel (Iman).",
+    explanation: "Der sechste Glaubensartikel ist der Glaube an die göttliche Bestimmung, Qadar.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Sahabi überlieferte die meisten Hadithe des Propheten Mohammed ﷺ?",
+    options: ["Abu Huraira", "Abdullah ibn Umar", "Anas ibn Malik", "Dschabir ibn Abdullah"],
+    correct: 0,
+    hint: "Sein Name bedeutet „Vater des Kätzchens“.",
+    explanation: "Abu Huraira (möge Allah mit ihm zufrieden sein) überlieferte die meisten Hadithe.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie hieß die Amme, die den Propheten Mohammed ﷺ als Baby stillte und aufzog?",
+    options: ["Amina", "Halima as-Sa'diyya", "Baraka (Umm Ayman)", "Thuwayba"],
+    correct: 1,
+    hint: "Er verbrachte seine ersten Jahre bei ihr in der Wüste.",
+    explanation: "Halima as-Sa'diyya war die Amme des Propheten ﷺ.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wer baute nach islamischer Überlieferung die Kaaba auf Allahs Befehl?",
+    options: ["Musa und Harun", "Ibrahim und Isma'il", "Nuh und seine Söhne", "Sulayman und Dawud"],
+    correct: 1,
+    hint: "Vater und Sohn, Friede sei mit ihnen.",
+    explanation: "Ibrahim und sein Sohn Isma'il (Friede sei mit ihnen) bauten die Kaaba.",
+  },
+  {
+    category: "Der Koran",
+    question: "In welcher Sure steht der Thronvers (Ayat al-Kursi)?",
+    options: ["Al-Imran", "Al-Baqara", "Al-Kahf", "Ya-Sin"],
+    correct: 1,
+    hint: "Es ist die längste Sure des Korans, Vers 255.",
+    explanation: "Der Thronvers steht in Sure Al-Baqara, Vers 255.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer war der zweite Kalif nach dem Propheten Mohammed ﷺ?",
+    options: ["Uthman ibn Affan", "Ali ibn Abi Talib", "Umar ibn al-Khattab", "Abu Bakr as-Siddiq"],
+    correct: 2,
+    hint: "Er wird auch Al-Faruq genannt, der Wahrheit und Falschheit trennt.",
+    explanation: "Umar ibn al-Khattab (möge Allah mit ihm zufrieden sein) war der zweite Kalif.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Zu welcher Moschee führte die Nachtreise (Isra) des Propheten Mohammed ﷺ?",
+    options: ["Zur Prophetenmoschee in Medina", "Zur Al-Aqsa-Moschee in Jerusalem", "Zur Quba-Moschee", "Zur Umayyaden-Moschee"],
+    correct: 1,
+    hint: "Von dort stieg er in den Himmel auf (Mi'radsch).",
+    explanation: "Die Nachtreise führte zur Al-Aqsa-Moschee in Jerusalem.",
+  },
+];
+var EASY_EXTRA = [
+  {
+    category: "Gebet & Alltag",
+    question: "Wie heißt das erste Pflichtgebet am Morgen?",
+    options: ["Dhuhr", "Asr", "Fadschr", "Maghrib"],
+    correct: 2,
+    hint: "Man betet es noch vor Sonnenaufgang.",
+    explanation: "Das Morgengebet vor Sonnenaufgang heißt Fadschr.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "Wie heißt die Waschung vor dem Gebet?",
+    options: ["Wudu", "Tayammum", "Ghusl", "Sujud"],
+    correct: 0,
+    hint: "Dabei wäscht man Hände, Gesicht, Arme und Füße.",
+    explanation: "Die rituelle Waschung vor dem Gebet heißt Wudu.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "Welches Gebet betet man direkt nach Sonnenuntergang?",
+    options: ["Ischa", "Maghrib", "Asr", "Fadschr"],
+    correct: 1,
+    hint: "Im Ramadan bricht man kurz vorher das Fasten.",
+    explanation: "Das Gebet nach Sonnenuntergang heißt Maghrib.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Was bedeutet „Assalamu alaikum“?",
+    options: ["Guten Morgen", "Friede sei mit dir", "Vielen Dank", "Auf Wiedersehen"],
+    correct: 1,
+    hint: "Es ist der Gruß der Muslime.",
+    explanation: "„Assalamu alaikum“ bedeutet: Friede sei mit dir.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Was sagen Muslime vor dem Essen?",
+    options: ["Alhamdulillah", "Bismillah", "Maschallah", "Subhanallah"],
+    correct: 1,
+    hint: "Es heißt: Im Namen Allahs.",
+    explanation: "Vor dem Essen sagt man „Bismillah“ – im Namen Allahs.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Was sagt man, nachdem man geniest hat?",
+    options: ["Bismillah", "Inschallah", "Alhamdulillah", "Astaghfirullah"],
+    correct: 2,
+    hint: "Es bedeutet: Alles Lob gebührt Allah.",
+    explanation: "Nach dem Niesen sagt man „Alhamdulillah“.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Welcher Prophet baute auf Allahs Befehl ein großes Schiff?",
+    options: ["Hud", "Nuh (Noah)", "Lut", "Salih"],
+    correct: 1,
+    hint: "Er nahm von jedem Tier ein Paar mit.",
+    explanation: "Der Prophet Nuh (Friede sei mit ihm) baute die Arche.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Wie hieß der Vater des Propheten Yusuf?",
+    options: ["Ibrahim", "Isma'il", "Yaqub", "Ishaq"],
+    correct: 2,
+    hint: "Er hatte zwölf Söhne.",
+    explanation: "Der Vater von Yusuf (Friede sei mit ihnen) war der Prophet Yaqub.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Welcher Prophet erhielt die Tora?",
+    options: ["Isa (Jesus)", "Dawud (David)", "Musa (Moses)", "Yunus (Jona)"],
+    correct: 2,
+    hint: "Er führte die Kinder Israels aus Ägypten.",
+    explanation: "Der Prophet Musa (Friede sei mit ihm) erhielt die Tora.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wovon spricht die Sure Al-Ikhlas vor allem?",
+    options: ["Vom Fasten", "Von der Einheit Allahs", "Vom Haddsch", "Von den Engeln"],
+    correct: 1,
+    hint: "Sie beginnt: „Sprich: Er ist Allah, der Eine.“",
+    explanation: "Al-Ikhlas spricht von der Einheit und Einzigartigkeit Allahs.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt das freiwillige Nachtgebet im Ramadan?",
+    options: ["Witr", "Tarawih", "Dschumu'a", "Istikhara"],
+    correct: 1,
+    hint: "Man betet es nach dem Ischa-Gebet, oft in der Moschee.",
+    explanation: "Das Nachtgebet im Ramadan heißt Tarawih.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt das Glaubensbekenntnis der Muslime?",
+    options: ["Schahada", "Khutba", "Adhan", "Talbiya"],
+    correct: 0,
+    hint: "Es ist die erste der fünf Säulen.",
+    explanation: "Das Glaubensbekenntnis heißt Schahada.",
+  },
+  {
+    category: "Medina",
+    question: "Wie heißt die Moschee des Propheten Mohammed ﷺ in Medina?",
+    options: ["Al-Aqsa-Moschee", "Masjid an-Nabawi", "Masjid al-Haram", "Quba-Moschee"],
+    correct: 1,
+    hint: "„An-Nabawi“ bedeutet: die des Propheten.",
+    explanation: "Die Prophetenmoschee in Medina heißt Masjid an-Nabawi.",
+  },
+  {
+    category: "Engel & Glaube",
+    question: "Welcher Engel ist für Regen und Versorgung zuständig?",
+    options: ["Dschibril", "Mikail", "Israfil", "Ridwan"],
+    correct: 1,
+    hint: "Dschibril brachte die Offenbarung, ein anderer bringt den Regen.",
+    explanation: "Der Engel Mikail ist für Regen und Versorgung zuständig.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wie hieß die Tochter des Propheten Mohammed ﷺ, die Ali heiratete?",
+    options: ["Zaynab", "Ruqayya", "Fatima", "Umm Kulthum"],
+    correct: 2,
+    hint: "Sie war die Mutter von Hasan und Husayn.",
+    explanation: "Fatima (möge Allah mit ihr zufrieden sein) heiratete Ali ibn Abi Talib.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "Welche Moschee wurde als erste in Medina gebaut?",
+    options: ["Prophetenmoschee", "Quba-Moschee", "Qiblatain-Moschee", "Al-Aqsa-Moschee"],
+    correct: 1,
+    hint: "Der Prophet ﷺ baute sie gleich nach seiner Ankunft in Medina.",
+    explanation: "Die Quba-Moschee war die erste Moschee in Medina.",
+  },
+];
+var MEDIUM_EXTRA = [
+  {
+    category: "Islam & Ramadan",
+    question: "Wie viel Prozent ihres Vermögens geben Muslime als Zakat auf Geld, wenn es über dem Mindestbetrag liegt?",
+    options: ["1 Prozent", "2,5 Prozent", "5 Prozent", "10 Prozent"],
+    correct: 1,
+    hint: "Es ist ein kleiner Teil, den man jedes Jahr für Bedürftige gibt.",
+    explanation: "Die Zakat auf Geld beträgt 2,5 Prozent, wenn das Vermögen den Mindestbetrag (Nisab) erreicht.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt die Abgabe, die man vor dem Fest Eid al-Fitr für Bedürftige gibt?",
+    options: ["Zakat al-Fitr", "Sadaqa", "Kaffara", "Waqf"],
+    correct: 0,
+    hint: "Man gibt sie noch vor dem Festgebet.",
+    explanation: "Die Zakat al-Fitr wird vor dem Eid-al-Fitr-Gebet für Bedürftige gegeben.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "In welchem Monat findet der Haddsch statt?",
+    options: ["Ramadan", "Muharram", "Dhul-Hiddscha", "Schawwal"],
+    correct: 2,
+    hint: "Es ist der letzte Monat des islamischen Kalenders.",
+    explanation: "Der Haddsch findet im Monat Dhul-Hiddscha statt.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wie heißt der Zustand, in den Pilger beim Haddsch mit besonderer Kleidung eintreten?",
+    options: ["Ihram", "Tawaf", "Sa'i", "Wuquf"],
+    correct: 0,
+    hint: "Männer tragen dabei zwei weiße Tücher.",
+    explanation: "Dieser Zustand der Pilger heißt Ihram.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "In welchem Jahr wurde der Prophet Mohammed ﷺ ungefähr geboren?",
+    options: ["570", "610", "622", "632"],
+    correct: 0,
+    hint: "Es war das Jahr des Elefanten, lange vor der ersten Offenbarung.",
+    explanation: "Der Prophet Mohammed ﷺ wurde ungefähr im Jahr 570 in Mekka geboren, dem Jahr des Elefanten.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "Wie heißt das Gebet, das man nach dem Ischa-Gebet mit einer ungeraden Zahl von Gebetseinheiten betet?",
+    options: ["Tarawih", "Witr", "Tahadschud", "Duha"],
+    correct: 1,
+    hint: "Sein Name bedeutet „ungerade“.",
+    explanation: "Das Witr-Gebet schließt die Nachtgebete mit einer ungeraden Zahl ab.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "Wie heißt die Niederwerfung im Gebet, bei der die Stirn den Boden berührt?",
+    options: ["Ruku", "Qiyam", "Sujud", "Taschahhud"],
+    correct: 2,
+    hint: "Dabei sagt man: Subhana Rabbiyal-A'la.",
+    explanation: "Die Niederwerfung im Gebet heißt Sujud.",
+  },
+  {
+    category: "Engel & Glaube",
+    question: "Welcher Engel wird am Jüngsten Tag in die Posaune blasen?",
+    options: ["Mikail", "Israfil", "Dschibril", "Malik"],
+    correct: 1,
+    hint: "Er wartet auf Allahs Befehl für den Beginn der Auferstehung.",
+    explanation: "Der Engel Israfil wird in die Posaune blasen.",
+  },
+  {
+    category: "Engel & Glaube",
+    question: "Wie viele Glaubensartikel (Iman) gibt es im Islam?",
+    options: ["Fünf", "Sechs", "Sieben", "Vier"],
+    correct: 1,
+    hint: "Einer mehr als die Säulen des Islam.",
+    explanation: "Es gibt sechs Glaubensartikel: Allah, Seine Engel, Seine Bücher, Seine Propheten, der Jüngste Tag und die göttliche Bestimmung.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Wie viele Sterne sah Yusuf in seinem Traum sich vor ihm niederwerfen?",
+    options: ["Sieben", "Zehn", "Elf", "Zwölf"],
+    correct: 2,
+    hint: "Dazu kamen noch Sonne und Mond.",
+    explanation: "Yusuf sah elf Sterne sowie Sonne und Mond sich vor ihm niederwerfen.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Wie hieß die Mutter des Propheten Isa (Jesus)?",
+    options: ["Asiya", "Maryam", "Hadschar", "Sarah"],
+    correct: 1,
+    hint: "Eine ganze Sure trägt ihren Namen.",
+    explanation: "Die Mutter von Isa (Friede sei mit ihnen) war Maryam.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Sahabi kam aus Persien und schlug den Graben bei der Schlacht von al-Khandaq vor?",
+    options: ["Bilal ibn Rabah", "Salman al-Farisi", "Suhayb ar-Rumi", "Zayd ibn Haritha"],
+    correct: 1,
+    hint: "Sein Beiname bedeutet „der Perser“.",
+    explanation: "Salman al-Farisi (möge Allah mit ihm zufrieden sein) schlug den Graben vor Medina vor.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "In welchem Jahr nach der Hidschra wurde Mekka friedlich eingenommen?",
+    options: ["Im 2. Jahr", "Im 5. Jahr", "Im 8. Jahr", "Im 10. Jahr"],
+    correct: 2,
+    hint: "Zwei Jahre vor dem Abschieds-Haddsch des Propheten ﷺ.",
+    explanation: "Mekka wurde im 8. Jahr nach der Hidschra (630) friedlich eingenommen.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Was bedeutet der berühmte Hadith „Die Taten sind nur nach den Absichten“?",
+    options: [
+      "Nur viele Taten zählen",
+      "Allah schaut auf die Absicht im Herzen",
+      "Man soll Taten zeigen",
+      "Absichten sind unwichtig",
+    ],
+    correct: 1,
+    hint: "Es kommt darauf an, warum man etwas tut.",
+    explanation: "Der Hadith lehrt: Der Wert einer Tat hängt von der Absicht im Herzen ab.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "Wie heißt der Rückzug in die Moschee in den letzten zehn Nächten des Ramadan?",
+    options: ["Itikaf", "Tarawih", "Tahadschud", "Qiyam"],
+    correct: 0,
+    hint: "Der Prophet ﷺ tat dies jedes Jahr im Ramadan.",
+    explanation: "Der Rückzug in die Moschee heißt Itikaf.",
+  },
+  {
+    category: "Medina",
+    question: "Wie hießen die beiden Stämme der Ansar in Medina?",
+    options: ["Quraisch und Thaqif", "Aus und Chazradsch", "Banu Hashim und Banu Umayya", "Aws und Quraisch"],
+    correct: 1,
+    hint: "Sie nahmen die Muslime aus Mekka bei sich auf.",
+    explanation: "Die Ansar in Medina gehörten zu den Stämmen Aus und Chazradsch.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie nennt man Suren, die vor der Hidschra offenbart wurden?",
+    options: ["Medinensische Suren", "Mekkanische Suren", "Frühe Suren", "Lange Suren"],
+    correct: 1,
+    hint: "Sie sind nach der Stadt benannt, in der der Prophet ﷺ damals lebte.",
+    explanation: "Suren aus der Zeit vor der Hidschra heißen mekkanische Suren.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Welcher Onkel zog den Propheten Mohammed ﷺ nach dem Tod seines Großvaters auf?",
+    options: ["Hamza", "Abbas", "Abu Talib", "Abu Lahab"],
+    correct: 2,
+    hint: "Er war der Vater von Ali.",
+    explanation: "Sein Onkel Abu Talib zog den Propheten ﷺ auf und beschützte ihn.",
+  },
+];
+var HARD_EXTRA = [
+  {
+    category: "Der Koran",
+    question: "Wer war der weise Diener Allahs, von dem Musa in Sure Al-Kahf lernen sollte?",
+    options: ["Al-Khidr", "Harun", "Yuscha", "Schuayb"],
+    correct: 0,
+    hint: "Musa reiste zu ihm und durfte seine Taten nicht hinterfragen.",
+    explanation: "In Sure Al-Kahf lernt Musa (Friede sei mit ihm) von Al-Khidr, Geduld zu haben.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Sahabi wurde als erster Botschafter des Islam nach Medina geschickt?",
+    options: ["Mus'ab ibn Umayr", "Mu'adh ibn Dschabal", "Ammar ibn Yasir", "Talha ibn Ubaydullah"],
+    correct: 0,
+    hint: "Er lehrte die Menschen in Medina den Koran.",
+    explanation: "Mus'ab ibn Umayr (möge Allah mit ihm zufrieden sein) war der erste Botschafter nach Medina.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "In welchem Jahr nach der Hidschra wurde der Vertrag von Hudaibiyya geschlossen?",
+    options: ["Im 4. Jahr", "Im 6. Jahr", "Im 8. Jahr", "Im 9. Jahr"],
+    correct: 1,
+    hint: "Es war ein Friedensvertrag mit den Quraisch.",
+    explanation: "Der Vertrag von Hudaibiyya wurde im 6. Jahr nach der Hidschra geschlossen.",
+  },
+  {
+    category: "Der Koran",
+    question: "In welcher Sure steht der Vers „Heute habe Ich eure Religion für euch vollendet“?",
+    options: ["Al-Baqara", "Al-Ma'ida", "Al-An'am", "Al-A'raf"],
+    correct: 1,
+    hint: "Es ist die fünfte Sure, Vers 3.",
+    explanation: "Der Vers steht in Sure Al-Ma'ida, Vers 3.",
+  },
+  {
+    category: "Engel & Glaube",
+    question: "Wie heißt der Wächter des Paradieses?",
+    options: ["Malik", "Ridwan", "Munkar", "Nakir"],
+    correct: 1,
+    hint: "Malik ist der Wächter der Hölle.",
+    explanation: "Der Wächter des Paradieses heißt Ridwan.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Welcher Prophet erhielt die Zabur (Psalmen)?",
+    options: ["Sulayman", "Dawud", "Zakariya", "Yahya"],
+    correct: 1,
+    hint: "Er besiegte als junger Mann Dschalut (Goliath).",
+    explanation: "Der Prophet Dawud (Friede sei mit ihm) erhielt die Zabur.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Welches Buch wurde dem Propheten Isa (Jesus) gegeben?",
+    options: ["Die Tora", "Die Zabur", "Das Indschil (Evangelium)", "Die Suhuf"],
+    correct: 2,
+    hint: "Es wird im Koran mehrmals erwähnt.",
+    explanation: "Isa (Friede sei mit ihm) wurde das Indschil gegeben.",
+  },
+  {
+    category: "Islam & Ramadan",
+    question: "In wie viele Gruppen teilt der Koran die Empfänger der Zakat ein?",
+    options: ["Vier", "Sechs", "Acht", "Zehn"],
+    correct: 2,
+    hint: "Sie stehen in Sure At-Tauba, Vers 60.",
+    explanation: "Der Koran nennt acht Gruppen von Zakat-Empfängern, darunter Arme und Bedürftige.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "Wie heißt das Verkürzen der Gebete mit vier Gebetseinheiten auf zwei auf Reisen?",
+    options: ["Qasr", "Dscham", "Witr", "Qunut"],
+    correct: 0,
+    hint: "Es ist eine Erleichterung für Reisende.",
+    explanation: "Das Verkürzen der Gebete auf Reisen heißt Qasr.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Welcher Hadith sagt sinngemäß: Keiner von euch glaubt vollständig, bis er für seinen Bruder liebt, was er für sich selbst liebt?",
+    options: [
+      "Ein Hadith über die Liebe zum Bruder im Glauben",
+      "Ein Hadith über das Fasten",
+      "Ein Hadith über den Haddsch",
+      "Ein Hadith über die Zakat",
+    ],
+    correct: 0,
+    hint: "Er steht in Sahih al-Buchari und Sahih Muslim.",
+    explanation: "Dieser Hadith lehrt, anderen Gutes zu wünschen wie sich selbst.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "In welches Land wanderten die ersten Muslime aus Mekka aus, um Schutz zu finden?",
+    options: ["Nach Syrien", "Nach Abessinien (Äthiopien)", "In den Jemen", "Nach Persien"],
+    correct: 1,
+    hint: "Dort herrschte ein gerechter christlicher König, der Nadschaschi.",
+    explanation: "Die ersten Muslime wanderten nach Abessinien aus und fanden dort Schutz.",
+  },
+  {
+    category: "Medina",
+    question: "In welcher Stadt wurde die Gebetsrichtung von Jerusalem zur Kaaba geändert?",
+    options: ["Mekka", "Medina", "Taif", "Tabuk"],
+    correct: 1,
+    hint: "Dort gibt es die Moschee der zwei Gebetsrichtungen.",
+    explanation: "Die Qibla wurde in Medina zur Kaaba in Mekka geändert.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie viele Suren beginnen mit den Buchstaben „Ha Mim“?",
+    options: ["Fünf", "Sechs", "Sieben", "Neun"],
+    correct: 2,
+    hint: "Man nennt sie die Hawamim.",
+    explanation: "Sieben Suren beginnen mit „Ha Mim“, von Ghafir bis Al-Ahqaf.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Sahabi wird als einziger mit Namen im Koran erwähnt?",
+    options: ["Zayd ibn Haritha", "Bilal ibn Rabah", "Abu Bakr", "Umar ibn al-Khattab"],
+    correct: 0,
+    hint: "Sein Name steht in Sure Al-Ahzab.",
+    explanation: "Zayd ibn Haritha (möge Allah mit ihm zufrieden sein) wird in Sure Al-Ahzab, Vers 37, genannt.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "In welchem Jahr nach der Hidschra war die Schlacht am Graben (Al-Khandaq)?",
+    options: ["Im 3. Jahr", "Im 5. Jahr", "Im 7. Jahr", "Im 9. Jahr"],
+    correct: 1,
+    hint: "Zwei Jahre nach der Schlacht von Uhud.",
+    explanation: "Die Schlacht am Graben war im 5. Jahr nach der Hidschra.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Welcher Vogel brachte dem Propheten Sulayman Nachricht von der Königin von Saba?",
+    options: ["Der Rabe", "Der Wiedehopf (Hudhud)", "Die Taube", "Der Adler"],
+    correct: 1,
+    hint: "Er erzählte von einem Volk, das die Sonne anbetete.",
+    explanation: "Der Wiedehopf Hudhud brachte Sulayman (Friede sei mit ihm) die Nachricht.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wo hielt der Prophet Mohammed ﷺ seine Abschiedspredigt?",
+    options: ["In Mina", "Am Berg Arafat", "In der Prophetenmoschee", "An der Kaaba"],
+    correct: 1,
+    hint: "Es war beim Abschieds-Haddsch im 10. Jahr nach der Hidschra.",
+    explanation: "Die Abschiedspredigt hielt der Prophet ﷺ am Berg Arafat.",
+  },
+  {
+    category: "Der Koran",
+    question: "In welcher Sure steht die Basmala mitten im Text, im Brief von Sulayman?",
+    options: ["An-Naml", "Saba", "Al-Qasas", "Ta-Ha"],
+    correct: 0,
+    hint: "Die Sure heißt „Die Ameise“.",
+    explanation: "In Sure An-Naml, Vers 30, beginnt Sulaymans Brief mit der Basmala.",
+  },
+];
+var EXPERT = [
+  {
+    category: "Der Koran",
+    question: "Welche Nummer hat die Sure Al-Kahf im Koran?",
+    options: ["Die 12.", "Die 18.", "Die 19.", "Die 36."],
+    correct: 1,
+    hint: "Sie steht zwischen Al-Isra und Maryam.",
+    explanation: "Sure Al-Kahf ist die 18. Sure des Korans.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie viele Verse hat die Sure Al-Mulk?",
+    options: ["20", "30", "40", "67"],
+    correct: 1,
+    hint: "Die Sure ist die 67., aber ihre Verszahl ist kleiner.",
+    explanation: "Sure Al-Mulk hat 30 Verse.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie oft wird der Name Mohammed im Koran genannt?",
+    options: ["Einmal", "Viermal", "Siebenmal", "25-mal"],
+    correct: 1,
+    hint: "Dazu kommt einmal der Name Ahmad in Sure As-Saff.",
+    explanation: "Der Name Mohammed ﷺ wird viermal im Koran genannt, der Name Ahmad einmal.",
+  },
+  {
+    category: "Der Koran",
+    question: "Welche Frau wird als einzige mit ihrem Namen im Koran erwähnt?",
+    options: ["Asiya", "Maryam", "Hadschar", "Khadidscha"],
+    correct: 1,
+    hint: "Eine ganze Sure trägt ihren Namen.",
+    explanation: "Maryam (Friede sei mit ihr) ist die einzige Frau, die im Koran mit Namen genannt wird.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie viele Propheten werden im Koran mit Namen erwähnt?",
+    options: ["12", "19", "25", "40"],
+    correct: 2,
+    hint: "Von Adam bis Mohammed ﷺ.",
+    explanation: "Im Koran werden 25 Propheten mit Namen erwähnt.",
+  },
+  {
+    category: "Der Koran",
+    question: "Welche Sure gilt als die letzte vollständig offenbarte Sure?",
+    options: ["Al-Ikhlas", "An-Nasr", "Al-Falaq", "An-Nas"],
+    correct: 1,
+    hint: "Sie spricht vom Sieg und von Menschen, die in Scharen zum Islam kommen.",
+    explanation: "Sure An-Nasr gilt als die letzte vollständig offenbarte Sure.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Sahabi wird „Übersetzer des Korans“ (Tarjuman al-Quran) genannt?",
+    options: ["Abdullah ibn Abbas", "Abdullah ibn Mas'ud", "Ubayy ibn Ka'b", "Mu'adh ibn Dschabal"],
+    correct: 0,
+    hint: "Er war ein Cousin des Propheten ﷺ.",
+    explanation: "Abdullah ibn Abbas (möge Allah mit ihm zufrieden sein) war ein großer Koran-Gelehrter.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer leitete die erste Sammlung des Korans in einem Buch unter Abu Bakr?",
+    options: ["Uthman ibn Affan", "Zayd ibn Thabit", "Ali ibn Abi Talib", "Hafsa bint Umar"],
+    correct: 1,
+    hint: "Er war einer der Schreiber der Offenbarung.",
+    explanation: "Zayd ibn Thabit (möge Allah mit ihm zufrieden sein) sammelte den Koran unter Abu Bakr.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welcher Kalif führte die islamische Zeitrechnung nach der Hidschra ein?",
+    options: ["Abu Bakr", "Umar ibn al-Khattab", "Uthman ibn Affan", "Ali ibn Abi Talib"],
+    correct: 1,
+    hint: "Er war der zweite Kalif.",
+    explanation: "Umar ibn al-Khattab (möge Allah mit ihm zufrieden sein) führte die Hidschra-Zeitrechnung ein.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Wer war die erste Märtyrerin des Islam?",
+    options: ["Sumayya bint Khayyat", "Umm Ayman", "Nusayba bint Ka'b", "Asma bint Abi Bakr"],
+    correct: 0,
+    hint: "Sie war die Mutter von Ammar ibn Yasir.",
+    explanation: "Sumayya (möge Allah mit ihr zufrieden sein) war die erste Märtyrerin des Islam.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie hieß das Haus in Mekka, in dem die ersten Muslime sich heimlich trafen?",
+    options: ["Dar al-Arqam", "Dar an-Nadwa", "Das Haus von Abu Talib", "Das Haus von Khadidscha"],
+    correct: 0,
+    hint: "Es gehörte einem jungen Sahabi namens Al-Arqam.",
+    explanation: "Die ersten Muslime trafen sich heimlich im Haus von Al-Arqam ibn Abi al-Arqam.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Wie wird das Jahr genannt, in dem Khadidscha und Abu Talib starben?",
+    options: ["Jahr des Elefanten", "Jahr der Trauer", "Jahr der Delegationen", "Jahr des Sieges"],
+    correct: 1,
+    hint: "Der Prophet ﷺ verlor in einem Jahr seine Frau und seinen Onkel.",
+    explanation: "Dieses Jahr heißt „Jahr der Trauer“ (Am al-Huzn).",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "Welches Geschenk brachte der Prophet Mohammed ﷺ von der Himmelsreise (Mi'radsch) für seine Umma mit?",
+    options: ["Das Fasten im Ramadan", "Die fünf täglichen Gebete", "Die Zakat", "Den Haddsch"],
+    correct: 1,
+    hint: "Zuerst waren es fünfzig, dann wurden sie erleichtert.",
+    explanation: "Bei der Mi'radsch wurden die fünf täglichen Gebete zur Pflicht.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "Ungefähr wie viele Muslime kämpften bei der Schlacht von Badr?",
+    options: ["Etwa 100", "Etwa 313", "Etwa 1000", "Etwa 3000"],
+    correct: 1,
+    hint: "Sie waren viel weniger als ihre Gegner, die etwa tausend waren.",
+    explanation: "Bei Badr kämpften etwa 313 Muslime gegen ungefähr tausend Gegner.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "Wer eroberte im Jahr 711 Andalusien (Spanien) für die Muslime?",
+    options: ["Salahuddin", "Tariq ibn Ziyad", "Amr ibn al-As", "Khalid ibn al-Walid"],
+    correct: 1,
+    hint: "Der Felsen von Gibraltar trägt seinen Namen: Dschabal Tariq.",
+    explanation: "Tariq ibn Ziyad landete 711 in Andalusien. Gibraltar heißt nach ihm „Berg des Tariq“.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "In welchem Jahr nahmen die Mongolen Bagdad ein?",
+    options: ["1099", "1187", "1258", "1453"],
+    correct: 2,
+    hint: "Es war das Ende des Abbasiden-Kalifats in Bagdad.",
+    explanation: "Die Mongolen nahmen Bagdad im Jahr 1258 ein.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "Wer gründete im Jahr 859 in Fes eine der ältesten Universitäten der Welt?",
+    options: ["Fatima al-Fihri", "Aischa bint Abi Bakr", "Rabia al-Adawiyya", "Zubayda bint Dscha'far"],
+    correct: 0,
+    hint: "Sie stiftete ihr Erbe für die Al-Qarawiyyin-Universität.",
+    explanation: "Fatima al-Fihri gründete 859 die Universität Al-Qarawiyyin in Fes.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Zu welchem Volk wurde der Prophet Hud gesandt?",
+    options: ["Zu Thamud", "Zu Ad", "Zu Madyan", "Zu den Kindern Israels"],
+    correct: 1,
+    hint: "Salih wurde zu Thamud gesandt.",
+    explanation: "Hud (Friede sei mit ihm) wurde zum Volk Ad gesandt.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Welcher Prophet wurde zu den Leuten von Madyan gesandt und mahnte sie zu ehrlichem Maß und Gewicht?",
+    options: ["Lut", "Schuayb", "Salih", "Hud"],
+    correct: 1,
+    hint: "Musa arbeitete später bei einem Mann in Madyan.",
+    explanation: "Schuayb (Friede sei mit ihm) mahnte die Leute von Madyan zu ehrlichem Maß und Gewicht.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Wie viele Jahre blieb Nuh nach dem Koran bei seinem Volk und rief sie zum Glauben?",
+    options: ["100 Jahre", "500 Jahre", "950 Jahre", "1000 Jahre"],
+    correct: 2,
+    hint: "Es steht in Sure Al-Ankabut, Vers 14.",
+    explanation: "Nuh (Friede sei mit ihm) blieb 950 Jahre bei seinem Volk.",
+  },
+  {
+    category: "Andere Propheten",
+    question: "Wer sind die fünf Propheten mit großer Entschlossenheit (Ulul-Azm)?",
+    options: [
+      "Adam, Idris, Nuh, Hud, Salih",
+      "Nuh, Ibrahim, Musa, Isa und Mohammed ﷺ",
+      "Ibrahim, Isma'il, Ishaq, Yaqub, Yusuf",
+      "Musa, Harun, Dawud, Sulayman, Zakariya",
+    ],
+    correct: 1,
+    hint: "Sie werden in Sure Al-Ahzab und Asch-Schura genannt.",
+    explanation: "Die Ulul-Azm sind Nuh, Ibrahim, Musa, Isa und Mohammed (Friede und Segen auf ihnen).",
+  },
+  {
+    category: "Engel & Glaube",
+    question: "Wie nennt der Koran den Todesengel?",
+    options: ["Azrail", "Malak al-Mawt (Engel des Todes)", "Ridwan", "Israfil"],
+    correct: 1,
+    hint: "Der Name Azrail steht so nicht im Koran.",
+    explanation: "Der Koran nennt ihn Malak al-Mawt, den Engel des Todes.",
+  },
+  {
+    category: "Engel & Glaube",
+    question: "Wie heißen die beiden Engel, die in Babylon erwähnt werden?",
+    options: ["Munkar und Nakir", "Harut und Marut", "Kiraman und Katibin", "Dschibril und Mikail"],
+    correct: 1,
+    hint: "Sie stehen in Sure Al-Baqara, Vers 102.",
+    explanation: "Die beiden Engel in Babylon heißen Harut und Marut.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Wie heißt das Bittgebet, bei dem man Allah um die richtige Entscheidung bittet?",
+    options: ["Istighfar", "Istikhara", "Qunut", "Tasbih"],
+    correct: 1,
+    hint: "Man betet dafür zwei Gebetseinheiten und spricht dann die Dua.",
+    explanation: "Dieses Bittgebet heißt Istikhara.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Was bedeutet „Ihsan“ im berühmten Hadith von Dschibril?",
+    options: [
+      "Allah so anzubeten, als würdest du Ihn sehen",
+      "Viel Geld zu spenden",
+      "Jeden Tag zu fasten",
+      "Den Koran auswendig zu lernen",
+    ],
+    correct: 0,
+    hint: "Denn auch wenn du Ihn nicht siehst, Er sieht dich.",
+    explanation: "Ihsan bedeutet, Allah anzubeten, als würdest du Ihn sehen; Er sieht dich gewiss.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "Wie viele heilige Monate gibt es im islamischen Kalender?",
+    options: ["Zwei", "Drei", "Vier", "Sechs"],
+    correct: 2,
+    hint: "Dhul-Qa'da, Dhul-Hiddscha, Muharram und Radschab.",
+    explanation: "Es gibt vier heilige Monate: Dhul-Qa'da, Dhul-Hiddscha, Muharram und Radschab.",
+  },
+  {
+    category: "Gebet & Alltag",
+    question: "An welchem Tag fasten Muslime zum Gedenken an die Rettung von Musa und seinem Volk?",
+    options: ["Am Tag von Arafat", "An Aschura, dem 10. Muharram", "Am 15. Scha'ban", "Am ersten Ramadan"],
+    correct: 1,
+    hint: "Es ist im ersten Monat des islamischen Kalenders.",
+    explanation: "An Aschura, dem 10. Muharram, fastete der Prophet ﷺ aus Dank für Musas Rettung.",
+  },
+  {
+    category: "Mekka & Kaaba",
+    question: "Wie heißt der halbkreisförmige Bereich an der Kaaba, der ursprünglich zum Haus gehörte?",
+    options: ["Multazam", "Hidschr Isma'il", "Maqam Ibrahim", "Rukn Yamani"],
+    correct: 1,
+    hint: "Wer dort betet, betet wie in der Kaaba.",
+    explanation: "Der halbkreisförmige Bereich heißt Hidschr Isma'il.",
+  },
+  {
+    category: "Medina",
+    question: "Wie heißt der Bereich zwischen dem Haus des Propheten ﷺ und seiner Kanzel in der Prophetenmoschee?",
+    options: ["Rawda", "Suffa", "Mihrab", "Minbar"],
+    correct: 0,
+    hint: "Der Prophet ﷺ nannte ihn einen Garten aus den Gärten des Paradieses.",
+    explanation: "Dieser Bereich heißt Rawda.",
+  },
+  {
+    category: "Die Sahaba",
+    question: "Welche drei Befehlshaber fielen nacheinander in der Schlacht von Mu'ta?",
+    options: [
+      "Hamza, Mus'ab und Sa'd",
+      "Zayd, Dscha'far und Abdullah ibn Rawaha",
+      "Khalid, Amr und Abu Ubayda",
+      "Ali, Talha und Zubayr",
+    ],
+    correct: 1,
+    hint: "Danach übernahm Khalid ibn al-Walid das Kommando.",
+    explanation: "Bei Mu'ta fielen Zayd ibn Haritha, Dscha'far ibn Abi Talib und Abdullah ibn Rawaha.",
+  },
+  {
+    category: "Islamische Geschichte",
+    question: "Welcher Gelehrte gilt als Vater der Algebra?",
+    options: ["Ibn Sina", "Al-Khwarizmi", "Ibn al-Haytham", "Al-Biruni"],
+    correct: 1,
+    hint: "Auch das Wort „Algorithmus“ kommt von seinem Namen.",
+    explanation: "Al-Khwarizmi gilt als Vater der Algebra; „Algorithmus“ geht auf seinen Namen zurück.",
+  },
+  {
+    category: "Der Koran",
+    question: "Wie heißt die Wissenschaft von den Überlieferungsketten der Hadithe und ihren Texten: Die Kette heißt …?",
+    options: ["Matn", "Isnad", "Tafsir", "Tadschwid"],
+    correct: 1,
+    hint: "Der Text selbst heißt Matn.",
+    explanation: "Die Überlieferungskette eines Hadith heißt Isnad, der Text heißt Matn.",
+  },
+  {
+    category: "Prophet Mohammed ﷺ",
+    question: "In welchem Jahr nach der Hidschra starb der Prophet Mohammed ﷺ?",
+    options: ["Im 9. Jahr", "Im 10. Jahr", "Im 11. Jahr", "Im 13. Jahr"],
+    correct: 2,
+    hint: "Ein Jahr nach dem Abschieds-Haddsch.",
+    explanation: "Der Prophet Mohammed ﷺ starb im 11. Jahr nach der Hidschra (632) in Medina.",
+  },
+  {
+    category: "Akhlaq & Dua",
+    question: "Wie heißt die Dua, die der Prophet ﷺ für Laylat al-Qadr lehrte: „Allahumma innaka afuwwun …“?",
+    options: [
+      "Er bat um Vergebung und Verzeihung",
+      "Er bat um Reichtum",
+      "Er bat um Regen",
+      "Er bat um einen Sieg",
+    ],
+    correct: 0,
+    hint: "„Du bist der Verzeihende und liebst das Verzeihen, so verzeih mir.“",
+    explanation: "Für Laylat al-Qadr lehrte der Prophet ﷺ, Allah um Verzeihung zu bitten.",
+  },
+];
+
+var QUESTION_POOLS = {
+  easy: EASY.concat(EASY_EXTRA),
+  medium: MEDIUM.concat(MEDIUM_EXTRA),
+  hard: HARD.concat(HARD_EXTRA),
+  expert: EXPERT
+};
+var TIER_LABELS = { easy: "Leicht", medium: "Mittel", hard: "Schwer", expert: "Experten" };
+
+function tiersForRound(round) {
+  if (round <= 1) return ["easy","easy","easy","easy","easy","easy","easy","easy","medium","medium","medium","medium","medium","medium","medium"];
+  if (round === 2) return ["medium","medium","medium","medium","medium","medium","medium","hard","hard","hard","hard","hard","hard","hard","hard"];
+  var tier = round === 3 ? "hard" : "expert";
+  var list = [];
+  for (var i = 0; i < 15; i++) list.push(tier);
+  return list;
+}
+function roundDifficultyLabel(round) {
+  if (round <= 1) return "Leicht bis mittel";
+  if (round === 2) return "Mittel bis schwer";
+  if (round === 3) return "Schwer";
+  return "Experten";
+}
+/* Im Freunde-Raum bekommen alle mit demselben Code dieselben Fragen in
+   derselben Reihenfolge: Der Code steuert den Zufall (Seed). */
+var activeRng = null;
+function seededRng(seedText) {
+  var h = 2166136261;
+  for (var i = 0; i < seedText.length; i++) {
+    h ^= seedText.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  var a = h >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(items) {
+  var copy = items.slice();
+  var rand = activeRng || Math.random;
+  for (var i = copy.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+  }
+  return copy;
+}
+/* Baut die 15 Fragen einer Runde. Fragen wiederholen sich in einem Spiel
+   nicht, solange der passende Topf noch neue Fragen hat. */
+function buildRoundQuestions(round, used) {
+  activeRng = state.roomCode ? seededRng(state.roomCode + "|runde" + round) : null;
+  var pickedThisRound = {};
+  var result = [];
+  var tiers = tiersForRound(round);
+  for (var t = 0; t < tiers.length; t++) {
+    var tier = tiers[t];
+    var pool = QUESTION_POOLS[tier];
+    var fresh = pool.filter(function (q) { return !used[q.question] && !pickedThisRound[q.question]; });
+    var fallback = pool.filter(function (q) { return !pickedThisRound[q.question]; });
+    var candidates = fresh.length > 0 ? fresh : fallback;
+    var question = shuffle(candidates)[0] || pool[0];
+    if (!question) continue;
+    pickedThisRound[question.question] = true;
+    used[question.question] = true;
+    var order = shuffle([0, 1, 2, 3]);
+    result.push({
+      question: question,
+      tier: tier,
+      options: order.map(function (i) { return question.options[i] || ""; }),
+      correctIndex: order.indexOf(question.correct)
+    });
+  }
+  activeRng = null;
+  return result;
+}
+
+/* Hassanat-Punkte im Spiel, Stufe 1 bis 15. Stufe 5 und 10 sind Sicherheitsstufen. */
+var LADDER = [50,100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,1000000];
+var SAFETY_STEPS = [5, 10];
+var LETTERS = ["A", "B", "C", "D"];
+
+function fmt(points) { return points.toLocaleString("de-DE"); }
+function safetyPoints(completedSteps) {
+  if (completedSteps >= 10) return LADDER[9];
+  if (completedSteps >= 5) return LADDER[4];
+  return 0;
+}
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/* Nummer in internationale Schreibweise ohne Plus, z. B. 0176 1234567 -> 491761234567.
+   Die Nummer bleibt nur im Joker-Fenster und wird nie gespeichert. */
+function normalizePhoneNumber(raw) {
+  var cleaned = String(raw || "").replace(/[\s\-()/.]/g, "");
+  if (cleaned.charAt(0) === "+") return cleaned.slice(1).replace(/\D/g, "");
+  var digits = cleaned.replace(/\D/g, "");
+  if (digits.indexOf("00") === 0) return digits.slice(2);
+  if (digits.charAt(0) === "0") return "49" + digits.slice(1);
+  return digits;
+}
+function isUsablePhone(intlDigits) {
+  return intlDigits.length >= 7 && intlDigits.length <= 15;
+}
+
+/* Kontakt-Auswahl des Handys. Geht nur auf manchen Handys/Browsern;
+   sonst kommt eine freundliche Meldung und die Nummer kann immer
+   selbst geschrieben werden. Nichts wird gespeichert. */
+function pickContactFromPhone() {
+  var unsupported = {
+    ok: false,
+    message: "Auf diesem Handy geht „Aus Kontakten wählen“ hier leider nicht. Kein Problem: Schreib die Nummer einfach selbst in das Feld."
+  };
+  var contacts = navigator.contacts;
+  if (!contacts || typeof contacts.select !== "function" || !window.isSecureContext) {
+    return Promise.resolve(unsupported);
+  }
+  var properties = ["name", "tel"];
+  var ready = contacts.getProperties
+    ? contacts.getProperties().then(function (supported) {
+        properties = properties.filter(function (p) { return supported.indexOf(p) !== -1; });
+        return properties.indexOf("tel") !== -1;
+      }).catch(function () { return true; })
+    : Promise.resolve(true);
+  return ready.then(function (canPick) {
+    if (!canPick) return unsupported;
+    return contacts.select(properties, { multiple: false }).then(function (picked) {
+      var contact = picked && picked[0];
+      if (!contact) {
+        return { ok: false, message: "Kein Kontakt ausgewählt. Du kannst es nochmal versuchen oder die Nummer selbst schreiben." };
+      }
+      var tel = "";
+      if (contact.tel) {
+        for (var i = 0; i < contact.tel.length; i++) {
+          if (contact.tel[i] && contact.tel[i].trim().length > 0) { tel = contact.tel[i]; break; }
+        }
+      }
+      if (!tel) {
+        return { ok: false, message: "Dieser Kontakt hat keine Nummer gespeichert. Schreib die Nummer bitte selbst in das Feld." };
+      }
+      var name = contact.name && contact.name[0] ? contact.name[0].trim() : "";
+      return { ok: true, name: name, tel: tel };
+    }).catch(function () {
+      return { ok: false, message: "Das Auswählen hat nicht geklappt. Schreib die Nummer einfach selbst in das Feld." };
+    });
+  });
+}
+
+/* ---------------- Kleine Bilder (SVG, in der Datei) ---------------- */
+function crescentSvg(className) {
+  return '<svg viewBox="0 0 100 100" class="' + className + '" aria-hidden="true">' +
+    '<defs><linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#fdf0bc"/><stop offset="55%" stop-color="#d4af37"/><stop offset="100%" stop-color="#a37f22"/>' +
+    '</linearGradient>' +
+    '<mask id="crescentCut"><rect x="0" y="0" width="100" height="100" fill="black"/>' +
+    '<circle cx="46" cy="50" r="40" fill="white"/><circle cx="64" cy="38" r="34" fill="black"/></mask></defs>' +
+    '<circle cx="46" cy="50" r="40" fill="url(#goldGrad)" mask="url(#crescentCut)"/>' +
+    '<path d="M78 18 l3.2 7.6 8.2.7 -6.2 5.4 1.9 8 -7.1-4.3 -7.1 4.3 1.9-8 -6.2-5.4 8.2-.7 Z" fill="url(#goldGrad)"/></svg>';
+}
+function mosqueSvg() {
+  return '<svg viewBox="0 0 400 90" class="mosque" aria-hidden="true" preserveAspectRatio="xMidYMax meet">' +
+    '<g fill="#040a1e"><rect x="0" y="82" width="400" height="8"/>' +
+    '<rect x="38" y="30" width="9" height="54"/><path d="M33 32 L42.5 12 L52 32 Z"/>' +
+    '<rect x="353" y="30" width="9" height="54"/><path d="M348 32 L357.5 12 L367 32 Z"/>' +
+    '<rect x="86" y="58" width="64" height="26"/><path d="M86 58 Q118 26 150 58 Z"/>' +
+    '<rect x="250" y="58" width="64" height="26"/><path d="M250 58 Q282 26 314 58 Z"/>' +
+    '<rect x="150" y="52" width="100" height="32"/><path d="M146 54 Q200 2 254 54 Z"/>' +
+    '<rect x="197.5" y="6" width="5" height="14"/></g>' +
+    '<g fill="#bae6fd"><circle cx="42.5" cy="9" r="3"/><circle cx="357.5" cy="9" r="3"/><circle cx="200" cy="4" r="3.4"/>' +
+    '<rect x="108" y="66" width="7" height="12" rx="3.5" opacity="0.85"/>' +
+    '<rect x="122" y="66" width="7" height="12" rx="3.5" opacity="0.85"/>' +
+    '<rect x="271" y="66" width="7" height="12" rx="3.5" opacity="0.85"/>' +
+    '<rect x="285" y="66" width="7" height="12" rx="3.5" opacity="0.85"/>' +
+    '<rect x="192" y="62" width="16" height="22" rx="8" opacity="0.95"/></g></svg>';
+}
+function trophySvg() {
+  return '<svg viewBox="0 0 120 120" class="trophy trophy-in trophy-glow" aria-hidden="true">' +
+    '<defs><linearGradient id="trophyGrad" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#f0f9ff"/><stop offset="50%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/>' +
+    '</linearGradient></defs>' +
+    '<path d="M28 18 h64 v14 c0 22 -13 36 -32 36 c-19 0 -32 -14 -32 -36 Z" fill="url(#trophyGrad)"/>' +
+    '<path d="M28 24 c-14 -2 -20 6 -16 16 c3 9 12 13 20 12 l-3 -9 c-5 0 -9 -3 -10 -8 c-1 -6 3 -9 9 -8 Z" fill="url(#trophyGrad)"/>' +
+    '<path d="M92 24 c14 -2 20 6 16 16 c-3 9 -12 13 -20 12 l3 -9 c5 0 9 -3 10 -8 c1 -6 -3 -9 -9 -8 Z" fill="url(#trophyGrad)"/>' +
+    '<rect x="54" y="68" width="12" height="16" fill="url(#trophyGrad)"/>' +
+    '<rect x="40" y="84" width="40" height="8" rx="2" fill="url(#trophyGrad)"/>' +
+    '<rect x="34" y="92" width="52" height="10" rx="2" fill="#075985"/>' +
+    '<path d="M60 30 l4.4 9.4 10.3 1.2 -7.6 7 2 10.1 -9.1-5 -9.1 5 2-10.1 -7.6-7 10.3-1.2 Z" fill="#075985" opacity="0.85"/></svg>';
+}
+function jokerIcon(kind) {
+  if (kind === "fifty") return '<span class="font-display joker-fifty" aria-hidden="true">50:50</span>';
+  if (kind === "tipp") {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<path d="M9 18h6M10 21h4" stroke-linecap="round"/>' +
+      '<path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z" stroke-linejoin="round"/></svg>';
+  }
+  if (kind === "whatsapp") {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12Z" stroke-linejoin="round"/>' +
+      '<path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.5-4.5-.5-8-4-8.5-8.5 0-1.5 1-2.7 2.5-3l1 2.5Z" fill="currentColor" stroke="none"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+    '<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke-linejoin="round"/></svg>';
+}
+var JOKERS = [
+  { key: "fifty", label: "50:50" },
+  { key: "tipp", label: "Tipp" },
+  { key: "whatsapp", label: "WhatsApp" },
+  { key: "call", label: "Anruf" }
+];
+
+/* ---------------- Spiel-Zustand (nur solange die Datei offen ist) ---------------- */
+var state = {
+  screen: "start",           /* start | lobby | game | roundComplete | end */
+  roomCode: "",              /* Freunde-Raum: gleicher Code = gleiche Fragen */
+  codeInput: "",
+  roomError: "",
+  copyMessage: "",
+  jokerCount: 0,             /* wie viele Joker insgesamt benutzt (nicht welche) */
+  nameInput: "",
+  playerName: "",
+  nameError: "",
+  run: [],
+  round: 1,
+  basePoints: 0,             /* Punkte aus geschafften Runden, zählen weiter */
+  completedRounds: 0,
+  usedQuestions: {},
+  step: 0,                   /* 0-basiert */
+  phase: "answering",        /* answering | checking | revealed */
+  selected: null,
+  removed: {},
+  jokersUsed: { fifty: false, tipp: false, whatsapp: false, call: false },
+  overlay: "none",           /* none | help | ladder | tipp | whatsapp | call | quit */
+  phone: "",
+  contactName: "",
+  contactMessage: "",
+  pickingContact: false,
+  endInfo: null,
+  results: []                /* letzte Spieler in dieser Sitzung */
+};
+var checkTimer = null;
+
+function current() { return state.run[state.step]; }
+function completedSteps() {
+  var c = current();
+  return state.phase === "revealed" && c && state.selected === c.correctIndex ? state.step + 1 : state.step;
+}
+function currentPoints() { return state.step > 0 ? LADDER[state.step - 1] : 0; }
+function totalPoints() { return state.basePoints + currentPoints(); }
+function nextTotalPoints() { return state.basePoints + LADDER[state.step]; }
+function roundTotalPoints() { return state.basePoints + LADDER[14]; }
+
+/* ---------------- Bausteine ---------------- */
+function ladderListHtml() {
+  var done = completedSteps();
+  var rows = "";
+  for (var i = LADDER.length - 1; i >= 0; i--) {
+    var step = i + 1;
+    var isCurrent = step === state.step + 1;
+    var isDone = step <= done;
+    var isSafety = SAFETY_STEPS.indexOf(step) !== -1;
+    var cls = "ladder-row" + (isCurrent ? " ladder-row-current" : "") +
+      (isDone && !isCurrent ? " ladder-row-done" : "") +
+      (isSafety && !isCurrent ? " ladder-row-safety" : "");
+    rows += '<li class="' + cls + '"><span class="num">' + step + '</span>' +
+      '<span class="pts">' + (step === 15 ? "🏆 " : "") + fmt(LADDER[i]) + "</span>" +
+      (isSafety ? '<span class="safety-badge">Sicher</span>' : "") +
+      (isDone && !isCurrent ? '<span aria-hidden="true">✓</span>' : "") + "</li>";
+  }
+  return '<ol class="ladder-list" aria-label="Stufenleiter">' + rows + "</ol>";
+}
+function resultsHtml(highlightName) {
+  if (state.results.length === 0) {
+    return '<p class="results-empty">Noch keine Ergebnisse. Sei die erste Spielerin oder der erste Spieler!</p>';
+  }
+  var html = "";
+  state.results.slice(0, 8).forEach(function (r) {
+    html += '<div class="result-row">' +
+      '<span class="result-avatar font-display">' + esc(r.playerName.slice(0, 1).toUpperCase()) + "</span>" +
+      '<span class="result-main"><span class="result-name' + (highlightName && r.playerName === highlightName ? " me" : "") + '">' +
+      esc(r.playerName) + (r.won ? " 🏆" : "") + "</span>" +
+      '<span class="result-sub">Runde ' + r.roundReached + " · Stufe " + r.levelReached + " von 15 · Joker benutzt: " +
+      (r.jokerCount || 0) + (r.roomCode ? " · Raum " + esc(r.roomCode) : "") + " · " + esc(r.date) + "</span></span>" +
+      '<span class="result-points font-display">' + fmt(r.hassanatPoints) + "</span></div>";
+  });
+  return html;
+}
+function jokerButtonsHtml(interactive) {
+  return JOKERS.map(function (j) {
+    var label = '<span class="joker-label">' + (j.key === "fifty" ? "Joker" : j.label) + "</span>";
+    if (!interactive) {
+      return '<div class="joker-btn" aria-hidden="true">' + jokerIcon(j.key) + label + "</div>";
+    }
+    var used = state.jokersUsed[j.key];
+    return '<button type="button" class="joker-btn' + (used ? " joker-used" : "") + '"' +
+      ' data-action="joker" data-joker="' + j.key + '"' +
+      ' aria-label="' + j.label + "-Joker" + (used ? " (schon benutzt)" : "") + '"' +
+      (used || state.phase !== "answering" ? " disabled" : "") + ">" +
+      jokerIcon(j.key) + label + "</button>";
+  }).join("");
+}
+function smallTitleHtml() {
+  return '<p class="font-display gold-text small-title">Noor M.Hallah</p>' +
+    '<p class="font-display small-subtitle">Islam Quiz</p>';
+}
+function trophyBlockHtml() {
+  return '<div class="trophy-wrap">' +
+    '<span class="sparkle twinkle" style="left:-40px;top:8px;font-size:24px" aria-hidden="true">✦</span>' +
+    '<span class="sparkle twinkle" style="right:-40px;top:32px;font-size:20px;animation-delay:.5s" aria-hidden="true">✦</span>' +
+    '<span class="sparkle twinkle" style="left:-24px;bottom:16px;font-size:18px;animation-delay:1s" aria-hidden="true">✦</span>' +
+    trophySvg() + "</div>";
+}
+
+/* ---------------- Bildschirme ---------------- */
+function startHtml() {
+  var chips = [["Runde 1","Leicht bis mittel"],["Runde 2","Mittel bis schwer"],["Runde 3","Schwer"],["Runde 4+","Experten"]]
+    .map(function (c) {
+      return '<div class="round-chip"><b>' + c[0] + "</b><span>" + c[1] + "</span></div>";
+    }).join("");
+  return '<main class="page start-page">' +
+    crescentSvg("crescent trophy-glow") +
+    '<h1 class="font-display gold-text game-title">Noor M.Hallah</h1>' +
+    '<p class="font-display game-subtitle">Islam Quiz</p>' +
+    '<p class="intro">Islam &amp; Koran • Hassanat-Punkte sammeln • Pokal gewinnen 🏆</p>' +
+    '<form class="sky-frame card" id="start-form" novalidate>' +
+    '<label class="font-display" for="player-name">Wie heißt du?</label>' +
+    '<p class="hint">Nur dein Name. Kein Passwort, keine Handynummer.</p>' +
+    '<input class="text-input" id="player-name" aria-label="Dein Name" type="text" maxlength="30" ' +
+    'placeholder="Zum Beispiel: Fatme" autocomplete="name" value="' + esc(state.nameInput) + '" />' +
+    (state.nameError ? '<p class="error" role="alert">' + esc(state.nameError) + "</p>" : "") +
+    '<button type="submit" class="sky-btn start-btn" aria-label="Alleine spielen">▸ Alleine spielen</button>' +
+    '<div class="room-divider" aria-hidden="true">oder mit Freunden</div>' +
+    '<p class="font-display sky-text room-title">👥 Freunde-Raum</p>' +
+    '<p class="room-note">Einer erstellt einen Raum und schickt den <b>Code</b> an die Freunde. ' +
+    'Alle mit demselben Code bekommen <b>dieselben Fragen</b>. Am Ende schickt jeder sein Ergebnis per WhatsApp in die Gruppe – wer hat die meisten Hassanat-Punkte? 🌙</p>' +
+    '<button type="button" class="sky-btn room-create" data-action="room-create" aria-label="Freunde-Raum erstellen">👥 Raum erstellen</button>' +
+    '<div class="room-join">' +
+    '<input class="text-input" id="room-code" aria-label="Raum-Code von deinen Freunden" type="text" maxlength="8" ' +
+    'placeholder="CODE" autocomplete="off" autocapitalize="characters" value="' + esc(state.codeInput) + '" />' +
+    '<button type="button" class="ghost-btn" data-action="room-join" aria-label="Mit Code in den Freunde-Raum">Beitreten</button>' +
+    "</div>" +
+    (state.roomError ? '<p class="room-error" role="alert">' + esc(state.roomError) + "</p>" : "") +
+    '<div class="start-actions">' +
+    '<button type="button" class="ghost-btn" data-action="help" aria-label="So geht das Spiel">So geht das Spiel</button>' +
+    '<button type="button" class="ghost-btn" data-action="download" aria-label="Spiel-Datei herunterladen">📥 Spiel-Datei laden</button>' +
+    "</div>" +
+    "</form>" +
+    '<div class="round-chips" aria-label="Die Runden werden immer schwerer">' + chips + "</div>" +
+    '<p class="points-note">Nach jeder Runde geht es weiter, die Punkte bleiben und zählen weiter. Es fängt nicht wieder bei null an.</p>' +
+    '<p class="offline-note">Im Browser spielen – alleine oder im Freunde-Raum mit Code. Nur dein Name, kein Passwort.</p>' +
+    '<div class="joker-row" aria-label="Die vier Joker">' + jokerButtonsHtml(false) + "</div>" +
+    '<p class="joker-note">Vier Joker helfen dir im Spiel. Jeder geht einmal pro Runde.</p>' +
+    '<section class="sky-frame results-card" aria-label="Letzte Spielerinnen und Spieler">' +
+    '<h2 class="font-display sky-text">Letzte Spieler</h2>' + resultsHtml("") + "</section>" +
+    mosqueSvg() +
+    "</main>";
+}
+
+
+function makeRoomCode() {
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var code = "";
+  for (var i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+  return code;
+}
+function cleanRoomCode(raw) {
+  return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+}
+function roomInviteText() {
+  return "🌙 Spiel mit mir Noor M.Hallah, das Islam Quiz!\n\n" +
+    "Öffne den Spiel-Link, schreib deinen Namen und tippe unten bei „Freunde-Raum“ auf „Beitreten“.\n" +
+    "Unser Raum-Code ist: " + state.roomCode + "\n\n" +
+    "Alle mit diesem Code bekommen dieselben Fragen. Am Ende schickt jeder sein Ergebnis hier in die Gruppe. Viel Erfolg! 🏆";
+}
+function resultText(info) {
+  var lines = ["🌙 Noor M.Hallah – mein Ergebnis",
+    state.playerName + ": " + fmt(info.points) + " Hassanat-Punkte",
+    "Runde " + info.round + " · Stufe " + info.level + " von 15" +
+      (info.completedRounds > 0 ? " · " + info.completedRounds + (info.completedRounds === 1 ? " Runde" : " Runden") + " geschafft 🏆" : ""),
+    "Joker benutzt: " + state.jokerCount];
+  if (state.roomCode) lines.push("Raum-Code: " + state.roomCode);
+  lines.push("Wer schafft mehr? 😊");
+  return lines.join("\n");
+}
+function copyText(text, okMessage) {
+  function done() { state.copyMessage = okMessage; render(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* dann von Hand kopieren */ }
+  document.body.removeChild(ta);
+}
+function lobbyHtml() {
+  var waHref = "https://api.whatsapp.com/send?text=" + encodeURIComponent(roomInviteText());
+  return '<main class="page">' + smallTitleHtml() +
+    '<h2 class="font-display sky-text big-heading">Dein Freunde-Raum 👥</h2>' +
+    '<p class="big-text">Hallo <strong>' + esc(state.playerName) + '</strong>! Schick deinen Freunden den Spiel-Link und diesen Code:</p>' +
+    '<div class="lobby-code"><p class="lobby-code-label">Raum-Code</p>' +
+    '<p class="font-display gold-text lobby-code-value">' + esc(state.roomCode) + "</p></div>" +
+    '<ol class="lobby-steps">' +
+    "<li>Freunde öffnen den <b>Spiel-Link</b> im Browser.</li>" +
+    "<li>Sie schreiben ihren <b>Namen</b>.</li>" +
+    "<li>Sie geben den Code <b>" + esc(state.roomCode) + "</b> ein und tippen auf <b>Beitreten</b>.</li>" +
+    "<li>Alle bekommen <b>dieselben Fragen</b> und jeder hat seine eigenen <b>vier Joker</b>.</li>" +
+    "<li>Am Ende schickt jeder sein <b>Ergebnis per WhatsApp</b> in die Gruppe.</li></ol>" +
+    '<div class="lobby-actions">' +
+    '<button type="button" class="ghost-btn" data-action="copy-code" aria-label="Raum-Code kopieren">📋 Code kopieren</button>' +
+    '<a class="ghost-btn" href="' + esc(waHref) + '" target="_blank" rel="noreferrer" aria-label="Einladung mit Code per WhatsApp senden">💬 WhatsApp-Einladung</a>' +
+    "</div>" +
+    (state.copyMessage ? '<p class="copy-ok" role="status">' + esc(state.copyMessage) + "</p>" : '<p class="copy-ok"></p>') +
+    '<button type="button" class="sky-btn next-round-btn" data-action="room-start" aria-label="Spiel im Freunde-Raum starten">▸ Spiel starten</button>' +
+    '<button type="button" class="ghost-btn secondary-btn" data-action="room-back" aria-label="Zurück zum Anfang">Zurück</button>' +
+    mosqueSvg() + "</main>";
+}
+
+function gameHtml() {
+  var c = current();
+  if (!c) return startHtml();
+  var revealed = state.phase === "revealed" && state.selected !== null;
+  var strip = LADDER.map(function (_, i) {
+    var cls = "ladder-strip-step" +
+      (i < completedSteps() ? " ladder-strip-done" : "") +
+      (i === state.step && state.phase !== "revealed" ? " ladder-strip-current" : "") +
+      (SAFETY_STEPS.indexOf(i + 1) !== -1 ? " ladder-strip-safety" : "");
+    return '<span class="' + cls + '"></span>';
+  }).join("");
+  var answers = c.options.map(function (option, i) {
+    var isRemoved = !!state.removed[i];
+    var isSelected = state.selected === i;
+    var isCorrect = i === c.correctIndex;
+    var cls = "answer-btn";
+    if (isRemoved) cls += " answer-removed";
+    if (state.phase === "checking" && isSelected) cls += " answer-selected answer-checking";
+    if (state.phase === "revealed" && isCorrect) cls += " answer-correct";
+    if (state.phase === "revealed" && isSelected && !isCorrect) cls += " answer-wrong";
+    var mark = "";
+    if (state.phase === "revealed" && isCorrect) mark = ' <span aria-hidden="true">✓</span>';
+    if (state.phase === "revealed" && isSelected && !isCorrect) mark = ' <span aria-hidden="true">✕</span>';
+    return '<button type="button" class="' + cls + '" data-action="answer" data-index="' + i + '"' +
+      ' aria-label="Antwort ' + LETTERS[i] + ": " + esc(option) + '"' +
+      (state.phase !== "answering" || isRemoved ? " disabled" : "") + ">" +
+      '<span class="answer-letter" aria-hidden="true">' + LETTERS[i] + "</span>" +
+      '<span class="answer-text">' + esc(option) + mark + "</span></button>";
+  }).join("");
+
+  var feedback = "";
+  if (state.phase === "checking") {
+    feedback = '<p class="checking-text font-display" role="status">Ist das richtig …?</p>';
+  } else if (revealed) {
+    var correct = state.selected === c.correctIndex;
+    var line;
+    if (correct) {
+      line = state.step === 14
+        ? "Runde " + state.round + " geschafft! Du hast jetzt " + fmt(nextTotalPoints()) + " Hassanat-Punkte im Spiel."
+        : "Du steigst auf Stufe " + (state.step + 1) + " in Runde " + state.round + ": " + fmt(nextTotalPoints()) + " Hassanat-Punkte im Spiel.";
+    } else {
+      line = "Richtig wäre: " + LETTERS[c.correctIndex] + " – " + c.options[c.correctIndex];
+    }
+    feedback = '<section class="feedback-card sky-frame rise-in" aria-label="Erklärung">' +
+      (correct
+        ? '<h3 class="font-display feedback-good">✓ Richtig, ' + esc(state.playerName) + "!</h3>"
+        : '<h3 class="font-display feedback-bad">Leider falsch.</h3>') +
+      '<p class="feedback-line">' + esc(line) + "</p>" +
+      '<p class="feedback-explanation">' + esc(c.question.explanation) + "</p></section>";
+  }
+
+  var footer;
+  if (revealed) {
+    var wasCorrect = state.selected === c.correctIndex;
+    var label = !wasCorrect ? "Zum Ergebnis ›"
+      : state.step === 14 ? "🏆 Pokal für Runde " + state.round + " holen!"
+      : "Weiter zu Stufe " + (state.step + 2) + " ›";
+    var aria = !wasCorrect ? "Zum Ergebnis"
+      : state.step === 14 ? "Pokal für Runde " + state.round + " holen"
+      : "Weiter zur nächsten Frage";
+    footer = '<button type="button" class="sky-btn weiter-btn" data-action="next" aria-label="' + esc(aria) + '">' + esc(label) + "</button>";
+  } else {
+    footer = '<p class="footer-note">' + (state.phase === "checking"
+      ? "Einen Moment …"
+      : "Du hast " + fmt(totalPoints()) + " Hassanat-Punkte" +
+        (state.roomCode ? " · Joker benutzt: " + state.jokerCount : "") +
+        " · Aufhören geht oben rechts.") + "</p>";
+  }
+
+  return '<div class="game-screen' + (revealed ? " game-revealed" : "") + '">' +
+    '<div class="game-head">' +
+    '<p class="game-player">' + esc(state.playerName) + "</p>" +
+    '<span class="round-pill font-display">Runde ' + state.round + "</span>" +
+    '<span class="step-info font-display">Stufe ' + (state.step + 1) + "/15 · " + fmt(nextTotalPoints()) + " Pkt.</span>" +
+    (state.phase === "answering"
+      ? '<button type="button" class="quit-btn" data-action="quit-open" aria-label="Aufhören und ' + fmt(totalPoints()) + ' Punkte nehmen">Aufhören</button>'
+      : "") +
+    "</div>" +
+    '<div class="game-jokers" aria-label="Joker">' + jokerButtonsHtml(true) + "</div>" +
+    '<button type="button" class="ladder-strip-btn" data-action="ladder" aria-label="Ganze Leiter ansehen">' +
+    '<span class="ladder-strip" aria-hidden="true">' + strip + '<span class="ladder-strip-trophy">🏆</span></span>' +
+    '<span class="ladder-strip-text"><span class="left">' +
+    (state.roomCode ? "👥 Raum " + esc(state.roomCode) + " · " : "") +
+    "Runde " + state.round + (state.roomCode ? "" : " · " + roundDifficultyLabel(state.round)) +
+    ' · <span class="pts">' + fmt(totalPoints()) + ' Hassanat-Punkte</span></span><span class="more">Leiter ›</span></span>' +
+    "</button>" +
+    '<div class="game-columns"><div class="game-main">' +
+    '<section class="question-card sky-frame" aria-label="Frage">' +
+    '<p class="question-kicker">' + esc(c.question.category) + " · Runde " + state.round +
+    " · Frage " + (state.step + 1) + " · " + TIER_LABELS[c.tier] + "</p>" +
+    '<h2 class="question-text font-display">' + esc(c.question.question) + "</h2></section>" +
+    '<div class="answers-grid" role="group" aria-label="Antworten">' + answers + "</div>" +
+    feedback +
+    "</div>" +
+    '<aside class="sky-frame ladder-aside" aria-label="Stufenleiter">' +
+    '<h3 class="font-display sky-text">Runde ' + state.round + " · Hassanat-Punkte</h3>" +
+    ladderListHtml() +
+    '<p class="aside-note">Stufe 5 und 10 sind Sicherheitsstufen.' +
+    (state.basePoints > 0
+      ? " Dazu kommen deine " + fmt(state.basePoints) + " Punkte aus den Runden davor. Gesamt: " + fmt(totalPoints()) + "."
+      : "") +
+    "</p></aside></div>" +
+    '<div class="game-footer">' + footer + "</div>" +
+    "</div>";
+}
+
+function roundCompleteHtml() {
+  return '<main class="page">' + smallTitleHtml() + trophyBlockHtml() +
+    '<h2 class="font-display sky-text big-heading">Maschallah, ' + esc(state.playerName) + "!</h2>" +
+    '<p class="big-text">Du hast <strong>Runde ' + state.round + "</strong> ganz geschafft und den Pokal gewonnen! 🏆🌙</p>" +
+    '<section class="sky-frame score-card tight" aria-label="Deine Gesamtpunkte">' +
+    '<p class="score-kicker">' + esc(state.playerName) + " · Runde " + state.round + " geschafft</p>" +
+    '<p class="font-display sky-text score-points">' + fmt(roundTotalPoints()) + "</p>" +
+    '<p class="score-label">Hassanat-Punkte im Spiel</p>' +
+    '<p class="score-sub">Deine Punkte bleiben und zählen in Runde ' + (state.round + 1) +
+    " weiter. Die Fragen werden jetzt schwerer: " + roundDifficultyLabel(state.round + 1) +
+    ". Alle vier Joker gibt es neu.</p></section>" +
+    '<button type="button" class="sky-btn next-round-btn" data-action="next-round" aria-label="Weiter zu Runde ' +
+    (state.round + 1) + '">▸ Weiter zu Runde ' + (state.round + 1) + "</button>" +
+    '<button type="button" class="ghost-btn secondary-btn" data-action="finish-round" aria-label="Aufhören und Ergebnis ansehen">Aufhören und Ergebnis ansehen</button>' +
+    mosqueSvg() + "</main>";
+}
+
+function endHtml() {
+  var info = state.endInfo;
+  if (!info) return startHtml();
+  var head;
+  if (info.reason === "saved") {
+    head = trophyBlockHtml() +
+      '<h2 class="font-display sky-text big-heading">Maschallah, ' + esc(state.playerName) + "!</h2>" +
+      '<p class="big-text">Du hast ' + (info.completedRounds === 1 ? "Runde 1" : info.completedRounds + " Runden") +
+      " ganz geschafft und den Pokal gewonnen! 🏆🌙</p>";
+  } else {
+    var text = "";
+    if (info.completedRounds > 0) {
+      text += info.completedRounds === 1
+        ? "Runde 1 hast du ganz geschafft 🏆. "
+        : info.completedRounds + " Runden hast du ganz geschafft 🏆. ";
+    }
+    if (info.reason === "quit") text += "Du hast deine Punkte sicher mitgenommen.";
+    else if (info.level >= 10) text += "So weit oben! Deine Sicherheitsstufe rettet deine Punkte.";
+    else if (info.level >= 5) text += "Deine Sicherheitsstufe rettet deine Punkte.";
+    else if (info.completedRounds > 0) text += "Deine Punkte aus den geschafften Runden bleiben dir.";
+    else text += "Beim nächsten Mal schaffst du es noch höher, inschallah.";
+    head = crescentSvg("crescent-small") +
+      '<h2 class="font-display sky-text big-heading">' +
+      (info.reason === "quit" ? "Gut gespielt, " : "Schade, ") + esc(state.playerName) + "!</h2>" +
+      '<p class="big-text">' + esc(text) + "</p>";
+  }
+  return '<main class="page">' + smallTitleHtml() + head +
+    '<section class="sky-frame score-card" aria-label="Dein Ergebnis">' +
+    '<p class="score-kicker">' + esc(state.playerName) + "</p>" +
+    '<p class="font-display sky-text score-points">' + fmt(info.points) + "</p>" +
+    '<p class="score-label">Hassanat-Punkte im Spiel</p>' +
+    '<p class="score-sub">Runde ' + info.round + " · Stufe " + info.level + " von 15 erreicht" +
+    (info.completedRounds > 0
+      ? " · " + (info.completedRounds === 1 ? "1 Runde" : info.completedRounds + " Runden") + " geschafft 🏆"
+      : "") + "</p></section>" +
+    (state.roomCode
+      ? '<p class="score-sub" style="text-align:center;margin-top:10px">👥 Raum ' + esc(state.roomCode) +
+        " · Joker benutzt: " + state.jokerCount + "</p>"
+      : '<p class="score-sub" style="text-align:center;margin-top:10px">Joker benutzt: ' + state.jokerCount + "</p>") +
+    '<div class="result-actions">' +
+    '<a class="ghost-btn" href="https://api.whatsapp.com/send?text=' + encodeURIComponent(resultText(info)) +
+    '" target="_blank" rel="noreferrer" aria-label="Ergebnis per WhatsApp an Freunde senden">💬 Ergebnis senden</a>' +
+    '<button type="button" class="ghost-btn" data-action="copy-result" aria-label="Ergebnis kopieren">📋 Ergebnis kopieren</button>' +
+    "</div>" +
+    (state.copyMessage ? '<p class="copy-ok" role="status">' + esc(state.copyMessage) + "</p>" : "") +
+    '<button type="button" class="sky-btn again-btn" data-action="again" aria-label="Nochmal spielen">▸ Nochmal spielen</button>' +
+    '<button type="button" class="ghost-btn secondary-btn" data-action="change-name" aria-label="Name wechseln">Name wechseln</button>' +
+    '<section class="sky-frame results-card" aria-label="Letzte Spielerinnen und Spieler">' +
+    '<h3 class="font-display sky-text">Letzte Spieler</h3>' + resultsHtml(state.playerName) + "</section>" +
+    mosqueSvg() + "</main>";
+}
+
+/* ---------------- Fenster über dem Spiel ---------------- */
+function whatsappText() {
+  var c = current();
+  if (!c) return "";
+  var lines = c.options.map(function (opt, i) { return LETTERS[i] + ": " + opt; });
+  return "Assalamu alaikum! 🌙 Ich spiele Noor M.Hallah, das Islam Quiz, und brauche deine Hilfe in Runde " +
+    state.round + ", Stufe " + (state.step + 1) + ":\n\n" + c.question.question + "\n\n" +
+    lines.join("\n") + "\n\nWas denkst du, welche Antwort ist richtig?";
+}
+function overlayShell(title, bodyHtml) {
+  return '<div class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+    '<div class="overlay-panel sky-frame rise-in">' +
+    '<div class="overlay-head"><h2 class="font-display sky-text">' + esc(title) + "</h2>" +
+    '<button type="button" class="close-x" data-action="close-overlay" aria-label="Fenster schließen">✕</button></div>' +
+    bodyHtml + "</div></div>";
+}
+function phoneFieldsHtml(kind) {
+  var inputId = kind === "whatsapp" ? "whatsapp-number" : "call-number";
+  var inputLabel = kind === "whatsapp"
+    ? "Telefonnummer für den WhatsApp-Joker" : "Telefonnummer für den Anruf-Joker";
+  return '<div class="phone-fields">' +
+    '<button type="button" class="ghost-btn" data-action="pick-contact" aria-label="Aus Kontakten wählen"' +
+    (state.pickingContact ? " disabled" : "") + ">👤 " +
+    (state.pickingContact ? "Kontakte gehen auf …" : "Aus Kontakten wählen") + "</button>" +
+    '<p class="or-text">oder Nummer selbst schreiben</p>' +
+    '<label class="field-label" for="' + inputId + '">Telefonnummer</label>' +
+    '<input class="text-input" id="' + inputId + '" aria-label="' + inputLabel + '" type="tel" inputmode="tel" ' +
+    'autocomplete="off" placeholder="Zum Beispiel: 0176 1234567" value="' + esc(state.phone) + '" />' +
+    (state.contactName ? '<span class="contact-badge">Kontakt: ' + esc(state.contactName) + "</span>" : "") +
+    (state.contactMessage ? '<p class="contact-message" role="status">' + esc(state.contactMessage) + "</p>" : "") +
+    '<p class="not-stored">Die Nummer wird <strong>nicht gespeichert</strong> und niemandem gezeigt.</p>' +
+    "</div>";
+}
+function phoneActionHtml(kind) {
+  var intl = normalizePhoneNumber(state.phone);
+  var usable = isUsablePhone(intl);
+  var looksWrong = state.phone.trim().length > 0 && !usable;
+  var who = state.contactName || state.phone.trim();
+  if (kind === "whatsapp") {
+    var href = "https://api.whatsapp.com/send?phone=" + intl + "&text=" + encodeURIComponent(whatsappText());
+    var main = usable
+      ? '<a class="sky-btn phone-action" id="phone-action" href="' + esc(href) + '" target="_blank" rel="noreferrer" ' +
+        'data-action="use-phone-joker" aria-label="WhatsApp an diese Nummer öffnen und Frage senden">WhatsApp an ' + esc(who) + " öffnen</a>"
+      : '<button type="button" class="sky-btn phone-action" id="phone-action" disabled ' +
+        'aria-label="WhatsApp an diese Nummer öffnen und Frage senden">WhatsApp an diese Nummer öffnen</button>' +
+        '<p class="phone-hint" id="phone-hint">' + (looksWrong
+          ? "Bitte prüfe die Nummer. Sie sieht noch zu kurz aus."
+          : "Wähle oben einen Kontakt oder schreib eine Nummer.") + "</p>";
+    var shareHref = "https://api.whatsapp.com/send?text=" + encodeURIComponent(whatsappText());
+    return main +
+      '<a class="ghost-btn share-alt" href="' + esc(shareHref) + '" target="_blank" rel="noreferrer" ' +
+      'data-action="use-phone-joker" aria-label="Ohne Nummer: Person in WhatsApp wählen">Ohne Nummer: Person in WhatsApp wählen</a>' +
+      '<p class="message-label">Diese Nachricht wird gesendet:</p>' +
+      '<div class="message-box">' + esc(whatsappText()) + "</div>" +
+      '<button type="button" class="ghost-btn back-btn" data-action="close-overlay" aria-label="Zurück zur Frage">Zurück zur Frage</button>';
+  }
+  var callHref = "tel:+" + intl;
+  var callMain = usable
+    ? '<a class="sky-btn phone-action" id="phone-action" href="' + esc(callHref) + '" ' +
+      'data-action="use-phone-joker" aria-label="Diese Nummer anrufen">📞 ' + esc(who) + " anrufen</a>"
+    : '<button type="button" class="sky-btn phone-action" id="phone-action" disabled ' +
+      'aria-label="Diese Nummer anrufen">📞 Diese Nummer anrufen</button>' +
+      '<p class="phone-hint" id="phone-hint">' + (looksWrong
+        ? "Bitte prüfe die Nummer. Sie sieht noch zu kurz aus."
+        : "Wähle oben einen Kontakt oder schreib eine Nummer.") + "</p>";
+  return callMain +
+    '<p class="message-label">Diese Frage kannst du vorlesen:</p>' +
+    '<div class="message-box">' + esc(whatsappText()) + "</div>" +
+    '<button type="button" class="ghost-btn back-btn" data-action="close-overlay" aria-label="Zurück zur Frage">Zurück zur Frage</button>';
+}
+function overlayHtml() {
+  var c = current();
+  if (state.overlay === "help") {
+    return overlayShell("So geht das Spiel",
+      '<div class="overlay-text">' +
+      "<p><strong>15 Fragen, 15 Stufen, viele Runden.</strong> Jede richtige Antwort bringt dich eine Stufe höher " +
+      "und du sammelst mehr Hassanat-Punkte im Spiel. Ganz oben wartet der Pokal 🏆 — und danach geht es in die nächste Runde weiter.</p>" +
+      "<p><strong>Immer schwerer:</strong> Runde 1 ist leicht bis mittel, Runde 2 mittel bis schwer, Runde 3 schwer " +
+      "und ab Runde 4 kommen Experten-Fragen. Die Fragen sind über den ganzen Islam: Koran, Prophet Mohammed ﷺ, Sahaba, " +
+      "Mekka und Medina, Ramadan, Gebet, andere Propheten, Engel, gutes Benehmen und islamische Geschichte.</p>" +
+      "<p><strong>Punkte bleiben:</strong> Nach einer geschafften Runde fängt es nicht wieder bei null an. " +
+      "Deine Punkte zählen weiter, und alle vier Joker gibt es in jeder Runde neu.</p>" +
+      "<p><strong>Sicherheitsstufen:</strong> Stufe 5 und Stufe 10 sind in jeder Runde sicher. Wenn danach eine Antwort " +
+      "falsch ist, behältst du die Punkte der Sicherheitsstufe und die Punkte aus den Runden davor.</p>" +
+      "<p><strong>Vier Joker, jeder einmal pro Runde:</strong></p>" +
+      "<ul><li><strong>50:50</strong> – zwei falsche Antworten gehen weg.</li>" +
+      "<li><strong>Tipp</strong> – ein kleiner Hinweis zur Frage.</li>" +
+      "<li><strong>WhatsApp</strong> – Kontakt wählen oder Nummer schreiben, die Frage wird fertig geschrieben.</li>" +
+      "<li><strong>Anruf</strong> – Kontakt wählen oder Nummer schreiben und anrufen.</li></ul>" +
+      "<p><strong>Mit Freunden spielen:</strong> Einer tippt auf „Raum erstellen“ und bekommt einen Code. " +
+      "Alle Freunde öffnen den Spiel-Link, schreiben ihren Namen, geben denselben Code ein und tippen auf „Beitreten“. " +
+      "Dann bekommen alle dieselben Fragen, und jeder hat seine eigenen vier Joker. Die anderen sehen nicht, welchen Joker du genommen hast – " +
+      "im Ergebnis steht nur: „Joker benutzt: 1“. Am Ende schickt jeder sein Ergebnis per WhatsApp in die Gruppe.</p>" +
+      "<p>Es gibt keine Uhr. Du hast alle Zeit der Welt. Viel Erfolg! 🌙</p></div>" +
+      '<button type="button" class="sky-btn overlay-action" data-action="close-overlay" aria-label="Verstanden, Fenster schließen">Verstanden</button>');
+  }
+  if (state.overlay === "ladder") {
+    return overlayShell("Deine Leiter · Runde " + state.round,
+      '<p class="ladder-intro">Hassanat-Punkte in Runde ' + state.round + " (" + roundDifficultyLabel(state.round) +
+      "). Stufe 5 und 10 sind Sicherheitsstufen: Diese Punkte behältst du sicher." +
+      (state.basePoints > 0
+        ? " Dazu kommen deine " + fmt(state.basePoints) + " Punkte aus den Runden davor. Gesamt: " + fmt(totalPoints()) + "."
+        : "") + "</p>" +
+      ladderListHtml() +
+      '<button type="button" class="sky-btn overlay-action" data-action="close-overlay" aria-label="Weiter spielen">Weiter spielen</button>');
+  }
+  if (state.overlay === "tipp" && c) {
+    return overlayShell("💡 Dein Tipp",
+      '<p class="tipp-text">' + esc(c.question.hint) + "</p>" +
+      '<button type="button" class="sky-btn overlay-action" data-action="close-overlay" aria-label="Tipp schließen und antworten">Danke, weiter geht\'s</button>');
+  }
+  if (state.overlay === "whatsapp" && c) {
+    return overlayShell("WhatsApp-Joker",
+      '<div class="overlay-text"><p>Das Spiel wartet auf dich, keine Eile. Wähle einen Kontakt oder schreib die Nummer selbst. ' +
+      "Die Frage ist in WhatsApp schon fertig geschrieben.</p></div>" +
+      phoneFieldsHtml("whatsapp") + phoneActionHtml("whatsapp"));
+  }
+  if (state.overlay === "call" && c) {
+    return overlayShell("Anruf-Joker",
+      '<div class="overlay-text"><p>Das Spiel wartet auf dich, keine Eile. Wähle einen Kontakt oder schreib die Nummer selbst ' +
+      "und rufe an. Die Frage kannst du unten vorlesen.</p></div>" +
+      phoneFieldsHtml("call") + phoneActionHtml("call"));
+  }
+  if (state.overlay === "quit") {
+    return overlayShell("Wirklich aufhören?",
+      '<p class="quit-text">' + esc(state.playerName) + ", du nimmst <strong>" + fmt(totalPoints()) +
+      " Hassanat-Punkte im Spiel</strong> sicher mit. Runde " + state.round + ", Stufe " + state.step + " von 15.</p>" +
+      '<button type="button" class="sky-btn overlay-action" data-action="quit-confirm" aria-label="Ja, aufhören und Punkte nehmen">Ja, aufhören und Punkte nehmen</button>' +
+      '<button type="button" class="ghost-btn back-btn" data-action="close-overlay" aria-label="Nein, weiter spielen">Nein, weiter spielen</button>');
+  }
+  return "";
+}
+
+/* ---------------- Ablauf ---------------- */
+function render() {
+  var app = document.getElementById("app");
+  if (state.screen === "lobby") app.innerHTML = lobbyHtml();
+  else if (state.screen === "game") app.innerHTML = gameHtml();
+  else if (state.screen === "roundComplete") app.innerHTML = roundCompleteHtml();
+  else if (state.screen === "end") app.innerHTML = endHtml();
+  else app.innerHTML = startHtml();
+  document.getElementById("overlay-root").innerHTML = overlayHtml();
+  if (state.screen !== "game") window.scrollTo(0, 0);
+}
+function clearPhone() {
+  state.phone = "";
+  state.contactName = "";
+  state.contactMessage = "";
+  state.pickingContact = false;
+}
+function closeOverlay() {
+  state.overlay = "none";
+  clearPhone();
+  render();
+}
+function resetRoundState() {
+  state.step = 0;
+  state.phase = "answering";
+  state.selected = null;
+  state.removed = {};
+  state.jokersUsed = { fifty: false, tipp: false, whatsapp: false, call: false };
+  state.overlay = "none";
+  clearPhone();
+}
+function startGame(name, keepRoom) {
+  if (!keepRoom) state.roomCode = "";
+  state.jokerCount = 0;
+  state.copyMessage = "";
+  var clean = String(name || "").trim().slice(0, 30);
+  state.playerName = clean;
+  state.nameInput = clean;
+  state.usedQuestions = {};
+  state.round = 1;
+  state.basePoints = 0;
+  state.completedRounds = 0;
+  state.run = buildRoundQuestions(1, state.usedQuestions);
+  resetRoundState();
+  state.endInfo = null;
+  state.screen = "game";
+  render();
+}
+function startNextRound() {
+  var nextRound = state.round + 1;
+  state.basePoints = roundTotalPoints();
+  state.round = nextRound;
+  state.run = buildRoundQuestions(nextRound, state.usedQuestions);
+  resetRoundState();
+  state.screen = "game";
+  render();
+}
+function finish(info) {
+  state.endInfo = info;
+  state.overlay = "none";
+  clearPhone();
+  state.results.unshift({
+    playerName: state.playerName,
+    hassanatPoints: info.points,
+    levelReached: info.level,
+    roundReached: info.round,
+    won: info.won,
+    jokerCount: state.jokerCount,
+    roomCode: state.roomCode,
+    date: new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })
+  });
+  state.screen = "end";
+  render();
+}
+function chooseAnswer(index) {
+  if (state.phase !== "answering" || state.removed[index]) return;
+  state.selected = index;
+  state.phase = "checking";
+  render();
+  if (checkTimer) window.clearTimeout(checkTimer);
+  checkTimer = window.setTimeout(function () {
+    if (state.phase === "checking") {
+      state.phase = "revealed";
+      render();
+    }
+  }, 1100);
+}
+function nextAfterReveal() {
+  var c = current();
+  if (!c || state.selected === null) return;
+  var wasCorrect = state.selected === c.correctIndex;
+  if (!wasCorrect) {
+    finish({
+      points: state.basePoints + safetyPoints(state.step),
+      level: state.step,
+      round: state.round,
+      completedRounds: state.completedRounds,
+      won: state.completedRounds > 0,
+      reason: "wrong"
+    });
+    return;
+  }
+  if (state.step === 14) {
+    state.completedRounds = state.round;
+    state.overlay = "none";
+    clearPhone();
+    state.screen = "roundComplete";
+    render();
+    return;
+  }
+  state.step += 1;
+  state.selected = null;
+  state.removed = {};
+  state.phase = "answering";
+  render();
+}
+function openJoker(kind) {
+  if (state.phase !== "answering" || state.jokersUsed[kind]) return;
+  if (kind === "fifty") {
+    var c = current();
+    if (!c) return;
+    var wrong = [0, 1, 2, 3].filter(function (i) {
+      return i !== c.correctIndex && !state.removed[i];
+    });
+    var toRemove = shuffle(wrong).slice(0, 2);
+    state.removed = {};
+    toRemove.forEach(function (i) { state.removed[i] = true; });
+    state.jokersUsed.fifty = true;
+    state.jokerCount += 1;
+    render();
+    return;
+  }
+  if (kind === "tipp") {
+    state.jokersUsed.tipp = true;
+    state.jokerCount += 1;
+    state.overlay = "tipp";
+    render();
+    return;
+  }
+  clearPhone();
+  state.overlay = kind;
+  render();
+}
+function handlePickContact() {
+  if (state.pickingContact) return;
+  state.pickingContact = true;
+  render();
+  pickContactFromPhone().then(function (result) {
+    state.pickingContact = false;
+    if (result.ok) {
+      state.phone = result.tel;
+      state.contactName = result.name;
+      state.contactMessage = result.name
+        ? "Kontakt gewählt: " + result.name
+        : "Nummer aus deinen Kontakten übernommen.";
+    } else {
+      state.contactMessage = result.message;
+    }
+    render();
+  });
+}
+/* Beim Schreiben der Nummer nur den Knopf unten anpassen,
+   damit die Tastatur offen bleibt und nichts springt. */
+function refreshPhoneAction() {
+  var kind = state.overlay;
+  if (kind !== "whatsapp" && kind !== "call") return;
+  var old = document.getElementById("phone-action");
+  if (!old) return;
+  var holder = document.createElement("div");
+  holder.innerHTML = phoneActionHtml(kind);
+  var freshAction = holder.querySelector("#phone-action");
+  var oldHint = document.getElementById("phone-hint");
+  var freshHint = holder.querySelector("#phone-hint");
+  if (freshAction) old.parentNode.replaceChild(freshAction, old);
+  if (oldHint && freshHint) oldHint.parentNode.replaceChild(freshHint, oldHint);
+  else if (oldHint && !freshHint) oldHint.parentNode.removeChild(oldHint);
+  else if (!oldHint && freshHint && freshAction) {
+    freshAction.parentNode.insertBefore(freshHint, freshAction.nextSibling);
+  }
+}
+function downloadGameFile() {
+  var clone = document.documentElement.cloneNode(true);
+  var appClone = clone.querySelector("#app");
+  if (appClone) appClone.innerHTML = "";
+  var overlayClone = clone.querySelector("#overlay-root");
+  if (overlayClone) overlayClone.innerHTML = "";
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  link.href = url;
+  link.download = "Noor-M.Hallah.html";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+
+/* ---------------- Tippen und Schreiben ---------------- */
+document.addEventListener("click", function (event) {
+  var target = event.target;
+  while (target && target !== document && !target.getAttribute("data-action")) {
+    target = target.parentNode;
+  }
+  if (!target || target === document) return;
+  var action = target.getAttribute("data-action");
+  if (action === "answer") chooseAnswer(parseInt(target.getAttribute("data-index"), 10));
+  else if (action === "joker") openJoker(target.getAttribute("data-joker"));
+  else if (action === "next") nextAfterReveal();
+  else if (action === "help") { state.overlay = "help"; render(); }
+  else if (action === "ladder") { state.overlay = "ladder"; render(); }
+  else if (action === "quit-open") { state.overlay = "quit"; render(); }
+  else if (action === "close-overlay") closeOverlay();
+  else if (action === "pick-contact") handlePickContact();
+  else if (action === "use-phone-joker") {
+    if (state.overlay === "whatsapp" && !state.jokersUsed.whatsapp) { state.jokersUsed.whatsapp = true; state.jokerCount += 1; }
+    if (state.overlay === "call" && !state.jokersUsed.call) { state.jokersUsed.call = true; state.jokerCount += 1; }
+    /* Fenster bleibt offen, bis sie selbst mit ✕ oder „Zurück“ schließt.
+       Die Nummer wird beim Schließen gelöscht. */
+    window.setTimeout(render, 0);
+  }
+  else if (action === "quit-confirm") {
+    finish({
+      points: totalPoints(),
+      level: state.step,
+      round: state.round,
+      completedRounds: state.completedRounds,
+      won: state.completedRounds > 0,
+      reason: "quit"
+    });
+  }
+  else if (action === "next-round") startNextRound();
+  else if (action === "finish-round") {
+    finish({
+      points: roundTotalPoints(),
+      level: 15,
+      round: state.round,
+      completedRounds: state.completedRounds,
+      won: true,
+      reason: "saved"
+    });
+  }
+  else if (action === "again") startGame(state.playerName, !!state.roomCode);
+  else if (action === "change-name") {
+    state.roomCode = "";
+    state.copyMessage = "";
+    state.nameInput = state.playerName;
+    state.screen = "start";
+    render();
+  }
+  else if (action === "download") downloadGameFile();
+  else if (action === "room-create" || action === "room-join") {
+    var nameEl = document.getElementById("player-name");
+    var name = nameEl ? nameEl.value.trim() : "";
+    if (!name) {
+      state.nameError = "Bitte schreib zuerst deinen Namen. Nur der Name, kein Passwort.";
+      state.roomError = "";
+      render();
+      var focusEl = document.getElementById("player-name");
+      if (focusEl) focusEl.focus();
+      return;
+    }
+    state.nameError = "";
+    state.playerName = name.slice(0, 30);
+    state.nameInput = state.playerName;
+    if (action === "room-create") {
+      state.roomCode = makeRoomCode();
+      state.codeInput = state.roomCode;
+      state.roomError = "";
+      state.copyMessage = "";
+      state.screen = "lobby";
+      render();
+    } else {
+      var codeEl = document.getElementById("room-code");
+      var code = cleanRoomCode(codeEl ? codeEl.value : state.codeInput);
+      if (code.length < 4) {
+        state.roomError = "Bitte gib den Raum-Code ein, den du von deinen Freunden bekommen hast.";
+        render();
+        var codeFocus = document.getElementById("room-code");
+        if (codeFocus) codeFocus.focus();
+        return;
+      }
+      state.roomCode = code;
+      state.codeInput = code;
+      state.roomError = "";
+      startGame(state.playerName, true);
+    }
+  }
+  else if (action === "room-start") startGame(state.playerName, true);
+  else if (action === "room-back") { state.roomCode = ""; state.copyMessage = ""; state.screen = "start"; render(); }
+  else if (action === "copy-code") copyText(state.roomCode, "✓ Code kopiert: " + state.roomCode);
+  else if (action === "copy-result" && state.endInfo) copyText(resultText(state.endInfo), "✓ Ergebnis kopiert – jetzt in WhatsApp einfügen.");
+});
+document.addEventListener("submit", function (event) {
+  if (event.target && event.target.id === "start-form") {
+    event.preventDefault();
+    var input = document.getElementById("player-name");
+    var name = input ? input.value : "";
+    if (!name.trim()) {
+      state.nameInput = name;
+      state.nameError = "Bitte schreib zuerst deinen Namen. Nur der Name, kein Passwort.";
+      render();
+      var again = document.getElementById("player-name");
+      if (again) again.focus();
+      return;
+    }
+    state.nameError = "";
+    startGame(name);
+  }
+});
+document.addEventListener("input", function (event) {
+  var id = event.target && event.target.id;
+  if (id === "room-code") { state.codeInput = event.target.value.toUpperCase(); }
+  if (id === "player-name") {
+    state.nameInput = event.target.value;
+    if (event.target.value.trim() && state.nameError) {
+      state.nameError = "";
+      var errorEl = document.querySelector(".error");
+      if (errorEl) errorEl.parentNode.removeChild(errorEl);
+    }
+  }
+  if (id === "whatsapp-number" || id === "call-number") {
+    state.phone = event.target.value;
+    state.contactName = "";
+    state.contactMessage = "";
+    var badge = document.querySelector(".contact-badge");
+    if (badge) badge.parentNode.removeChild(badge);
+    var message = document.querySelector(".contact-message");
+    if (message) message.parentNode.removeChild(message);
+    refreshPhoneAction();
+  }
+});
+
+(function () {
+  try {
+    var m = /[?&#](?:raum|code)=([A-Za-z0-9]{4,8})/.exec(window.location.search + window.location.hash);
+    if (m) state.codeInput = m[1].toUpperCase();
+  } catch (e) { /* ohne Code geht es auch */ }
+})();
+render();
+</script>
+</body>
+</html>
