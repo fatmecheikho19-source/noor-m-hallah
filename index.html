@@ -5063,12 +5063,24 @@ document.addEventListener("click", function (event) {
   else if (action === "online-end") onlineEndGame();
   else if (action === "online-force") onlineMaybeReveal(true);
   else if (action === "online-leave") onlineLeave();
+  else if (action === "online-reconnect") onlineReconnect(true);
   else if (action === "online-answer") {
     var idx = parseInt(target.getAttribute("data-index"),10);
     var me = myOnlinePlayer();
-    if (online && me && !me.answered && !me.out) {
+    if (online && me && !me.answered && !me.out && online.question) {
       state.selected = idx;
-      onlineSendToHost({type:"answer", step:online.step, index:idx});
+      /* Antwort-Text mitschicken: Gewertet wird exakt die getippte Antwort,
+         nicht nur eine Zahl, die bei anderer Reihenfolge falsch wäre. */
+      var answerMsg = {type:"answer", round:online.round, step:online.step, index:idx,
+        text:online.question.options[idx], question:online.question.question,
+        token:online.guestToken||""};
+      if (online.role === "guest") {
+        me.answered = true; /* sofort sichtbar: „✓ geantwortet“ statt „denkt nach“ */
+        online.pendingAnswer = {round:online.round, step:online.step, index:idx,
+          text:answerMsg.text, question:answerMsg.question, acked:false,
+          sentAt:Date.now(), firstSentAt:Date.now(), warned:false};
+      }
+      onlineSendToHost(answerMsg);
       render();
     }
   }
@@ -5128,27 +5140,64 @@ document.addEventListener("input", function (event) {
    Kein eigener Server, kein Konto. Namen werden immer escaped,
    Telefonnummern werden nie an andere Spieler gesendet. */
 var online = null;
+var ONLINE_GRACE_MS = 10000; /* Schonfrist, wenn eine Verbindung kurz weg ist */
 function onlineActive(){ return !!online; }
 function myOnlinePlayer(){
   if(!online) return null;
   for(var i=0;i<online.players.length;i++) if(online.players[i].id===online.myId) return online.players[i];
   return null;
 }
-function onlineSnapshot(){
-  return {type:'state', code:online.code, phase:online.phase, round:online.round, step:online.step,
+function onlineGuestToken(){
+  var token='';
+  try{ token=window.sessionStorage.getItem('noor-guest-token')||''; }catch(e){}
+  if(!token){
+    token='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    try{ window.sessionStorage.setItem('noor-guest-token',token); }catch(e){}
+  }
+  return token;
+}
+function onlineSnapshot(forId){
+  var me=null;
+  online.players.forEach(function(p){ if(p.id===forId) me=p; });
+  return {type:'state', session:online.session||'', seq:online.seq||0,
+    code:online.code, phase:online.phase, round:online.round, step:online.step,
     players:online.players.map(function(p){return {id:p.id,name:p.name,host:p.host,connected:p.connected,
-      points:p.points,step:p.step,out:p.out,jokers:p.jokers,answered:p.answered,lastCorrect:p.lastCorrect};}),
+      points:p.points,step:p.step,out:p.out,jokers:p.jokers,answered:p.answered,
+      lastCorrect:p.lastCorrect,missed:!!p.missed};}),
+    /* Nur der eigene Antwort-Stand geht an den jeweiligen Spieler,
+       damit nach Wiederverbinden die eigene Markierung wieder da ist. */
+    you:me?{id:me.id,answered:!!me.answered,
+      answerIndex:(me.answered&&typeof me.answerIndex==='number')?me.answerIndex:null}:null,
     question:online.question, reveal:online.reveal, message:online.message||''};
+}
+function onlineSendStateTo(conn,playerId){
+  if(!conn) return;
+  try{ conn.send(onlineSnapshot(playerId)); }catch(e){}
 }
 function onlineBroadcast(){
   if(!online||online.role!=='host') return;
-  var snap=onlineSnapshot();
-  online.conns.forEach(function(c){ try{c.send(snap);}catch(e){} });
+  online.seq=(online.seq||0)+1;
+  var sent=[];
+  online.players.forEach(function(p){
+    if(p.host||!p.conn) return;
+    onlineSendStateTo(p.conn,p.id); sent.push(p.conn);
+  });
+  online.conns.forEach(function(c){ if(sent.indexOf(c)===-1) onlineSendStateTo(c,''); });
   render();
+}
+/* Wichtige Wechsel (Rangliste, nächste Stufe) kurz danach noch einmal senden,
+   falls eine Nachricht unterwegs verloren ging. */
+function onlineBroadcastTwice(){
+  onlineBroadcast();
+  if(!online||online.role!=='host') return;
+  var session=online.session;
+  window.setTimeout(function(){
+    if(online&&online.role==='host'&&online.session===session) onlineBroadcast();
+  },800);
 }
 function onlineSendToHost(msg){
   if(!online) return;
-  if(online.role==='host'){ onlineHostMessage(online.myId,msg); }
+  if(online.role==='host'){ onlineHostMessage(online.myId,msg,null); }
   else if(online.hostConn){ try{online.hostConn.send(msg);}catch(e){} }
 }
 function onlinePickQuestions(round){
@@ -5163,7 +5212,8 @@ function onlinePickQuestions(round){
     var correctIndex=0; opts.forEach(function(o,i){if(o.correct)correctIndex=i;});
     var wrong=[0,1,2,3].filter(function(i){return i!==correctIndex;});
     picked.push({category:q.category,question:q.question,options:opts.map(function(o){return o.text;}),
-      correctIndex:correctIndex,hint:q.hint,explanation:q.explanation,tier:tier,
+      correctIndex:correctIndex,correctText:opts[correctIndex].text,
+      hint:q.hint,explanation:q.explanation,tier:tier,
       fiftyRemove:[wrong[0],wrong[1]]});
   });
   return picked;
@@ -5175,56 +5225,146 @@ function onlinePublicQuestion(){
 function onlineStartRound(round){
   online.round=round; online.step=0; online.phase='question'; online.reveal=null; online.message='';
   online.run=onlinePickQuestions(round);
-  online.players.forEach(function(p){p.out=false;p.step=0;p.answered=false;p.lastCorrect=null;p.jokers=0;
+  online.players.forEach(function(p){p.out=false;p.wasOut=false;p.missed=false;p.left=false;
+    p.step=0;p.answered=false;p.answerIndex=null;p.lastCorrect=null;p.jokers=0;
     p.basePoints=p.points;});
   online.question=onlinePublicQuestion();
-  resetOnlineLocal();
-  onlineBroadcast();
+  resetOnlineLocal(false);
+  onlineBroadcastTwice();
 }
-function resetOnlineLocal(){
+function resetOnlineLocal(keepJokers){
   state.selected=null; state.removed={}; state.phase='answering'; state.overlay='none'; clearPhone();
-  state.jokersUsed={fifty:false,tipp:false,whatsapp:false,call:false}; state.jokerCount=0;
+  if(!keepJokers){
+    state.jokersUsed={fifty:false,tipp:false,whatsapp:false,call:false}; state.jokerCount=0;
+  }
+  if(online&&online.role==='guest') online.pendingAnswer=null;
+}
+function onlineEvaluate(p,q){
+  /* Gewertet wird der getippte Antwort-Text, nicht nur die Zahl. */
+  var correct = (typeof p.answerText==='string'&&p.answerText)
+    ? (p.answerText===q.correctText)
+    : (p.answerIndex===q.correctIndex);
+  if(correct){
+    p.lastCorrect=true; p.out=false; p.missed=false; p.step=online.step+1;
+    p.points=p.basePoints+LADDER[online.step];
+  }else{
+    p.lastCorrect=false; p.out=true; p.missed=false;
+    p.points=p.basePoints+safetyPoints(online.step);
+  }
 }
 function onlineMaybeReveal(force){
   if(!online||online.role!=='host'||online.phase!=='question') return;
-  var active=online.players.filter(function(p){return !p.out;});
-  var waiting=active.filter(function(p){return p.connected&&!p.answered;});
-  if(waiting.length&&!force) { onlineBroadcast(); return; }
+  var now=Date.now();
+  var active=online.players.filter(function(p){return !p.wasOut;});
+  var waitingConnected=active.filter(function(p){return p.connected&&!p.answered;});
+  /* Verbindung kurz weg und noch keine Antwort: erst Schonfrist geben,
+     damit das Handy sich wieder verbinden und die Antwort senden kann.
+     So wird eine richtige Antwort nicht als falsch gewertet. */
+  var waitingGrace=active.filter(function(p){
+    return !p.connected&&!p.answered&&!p.left&&p.disconnectedAt&&(now-p.disconnectedAt)<ONLINE_GRACE_MS;
+  });
+  if((waitingConnected.length||waitingGrace.length)&&!force){
+    onlineBroadcast();
+    if(!waitingConnected.length&&waitingGrace.length){
+      if(online.graceTimer) window.clearTimeout(online.graceTimer);
+      var waitMs=ONLINE_GRACE_MS-(now-waitingGrace[0].disconnectedAt)+300;
+      online.graceTimer=window.setTimeout(function(){ onlineMaybeReveal(false); },Math.max(400,waitMs));
+    }
+    return;
+  }
   var q=online.run[online.step];
   online.players.forEach(function(p){
-    if(p.out){p.lastCorrect=null;return;}
-    if(p.answered&&p.answerIndex===q.correctIndex){
-      p.lastCorrect=true; p.step=online.step+1;
-      p.points=p.basePoints+LADDER[online.step];
-    }else{
-      p.lastCorrect=false; p.out=true;
+    if(p.wasOut){ p.lastCorrect=null; return; }
+    if(p.answered){ onlineEvaluate(p,q); return; }
+    if(p.connected&&force){
+      /* Gastgeber hat „Antworten jetzt zeigen“ getippt, Spieler war da,
+         hat aber nicht geantwortet: wie falsche Antwort. */
+      p.lastCorrect=false; p.out=true; p.missed=false;
       p.points=p.basePoints+safetyPoints(online.step);
+    }else{
+      /* Keine Antwort wegen Verbindungsabbruch: NICHT als falsch werten.
+         Punkte bleiben, Spieler bleibt dabei (außer er ist lange weg
+         oder hat den Raum verlassen). Kommt die Antwort noch vor
+         „Weiter“ an, wird sie nachträglich gewertet. */
+      p.lastCorrect=null; p.missed=true;
+      var longGone=p.left||(p.disconnectedAt&&(now-p.disconnectedAt)>60000);
+      p.out=!!longGone;
     }
   });
-  online.reveal={correctIndex:q.correctIndex,explanation:q.explanation,question:q.question,options:q.options};
+  online.reveal={correctIndex:q.correctIndex,correctText:q.correctText,
+    explanation:q.explanation,question:q.question,options:q.options};
   var stillIn=online.players.filter(function(p){return !p.out;});
   online.phase=(online.step>=14||stillIn.length===0)?'roundEnd':'leaderboard';
-  onlineBroadcast();
+  onlineBroadcastTwice();
 }
-function onlineHostMessage(fromId,msg){
-  if(!online||online.role!=='host'||!msg) return;
+function onlineFindPlayer(fromId,msg){
   var p=null;
-  online.players.forEach(function(x){if(x.id===fromId)p=x;});
+  if(msg&&msg.token){
+    online.players.forEach(function(x){ if(x.id===msg.token) p=x; });
+  }
+  if(!p) online.players.forEach(function(x){ if(x.id===fromId) p=x; });
+  return p;
+}
+function onlineHostMessage(fromId,msg,conn){
+  if(!online||online.role!=='host'||!msg) return;
+  var p=onlineFindPlayer(fromId,msg);
   if(!p) return;
-  if(msg.type==='answer'&&online.phase==='question'&&!p.out&&!p.answered&&msg.step===online.step){
-    p.answered=true; p.answerIndex=msg.index;
-    if(fromId===online.myId){state.selected=msg.index;}
-    onlineMaybeReveal(false);
-  }else if(msg.type==='joker'){
-    p.jokers=Math.min(4,(p.jokers||0)+1); onlineBroadcast();
+  p.lastSeen=Date.now();
+  if(conn&&p.conn!==conn){
+    /* Neue Verbindung desselben Spielers (Wiederverbinden) übernehmen. */
+    p.conn=conn;
+    if(online.conns.indexOf(conn)===-1) online.conns.push(conn);
+  }
+  if(!p.host){ p.connected=true; p.disconnectedAt=null; if(msg.type!=='leave') p.left=false; }
+  if(msg.type==='ping'){
+    if(conn){ try{ conn.send({type:'pong',seq:online.seq||0}); }catch(e){} }
+    return;
+  }
+  if(msg.type==='sync'){
+    onlineSendStateTo(conn,p.id);
+    return;
+  }
+  if(msg.type==='answer'){
+    var q=online.run[online.step];
+    var sameQuestion=q&&msg.step===online.step&&
+      (typeof msg.round!=='number'||msg.round===online.round)&&
+      (!msg.question||msg.question===q.question);
+    if(sameQuestion&&!p.wasOut){
+      /* Antwort-Text ist maßgeblich; Zahl nur als Rückfall. */
+      var idx=(typeof msg.text==='string')?q.options.indexOf(msg.text):-1;
+      if(idx===-1&&typeof msg.index==='number'&&q.options[msg.index]!==undefined) idx=msg.index;
+      if(idx!==-1&&(!p.answered||typeof p.answerIndex!=='number')){
+        p.answered=true; p.answerIndex=idx;
+        p.answerText=(typeof msg.text==='string'&&msg.text)?msg.text:q.options[idx];
+        if(p.id===online.myId){ state.selected=idx; }
+        if(online.phase==='leaderboard'||online.phase==='roundEnd'){
+          /* Späte Antwort nach Verbindungsabbruch: Rangliste korrigieren,
+             solange der Gastgeber noch nicht auf „Weiter“ getippt hat. */
+          onlineEvaluate(p,q);
+          var stillIn=online.players.filter(function(x){return !x.out;});
+          if(online.phase==='roundEnd'&&online.step<14&&stillIn.length>0) online.phase='leaderboard';
+        }
+      }
+    }
+    /* Bestätigung an den Spieler, damit er nicht ewig wartet. */
+    if(conn){ try{ conn.send({type:'ack',round:online.round,step:online.step}); }catch(e){} }
+    if(online.phase==='question') onlineMaybeReveal(false);
+    else onlineBroadcastTwice();
+    return;
+  }
+  if(msg.type==='joker'){
+    var count=(typeof msg.count==='number')?msg.count:((p.jokers||0)+1);
+    p.jokers=Math.max(p.jokers||0,Math.min(4,count));
+    onlineBroadcast();
   }
 }
 function onlineAdvance(){
   if(!online||online.role!=='host') return;
   if(online.phase==='leaderboard'){
     online.step+=1; online.phase='question'; online.reveal=null;
-    online.players.forEach(function(p){p.answered=false;p.answerIndex=null;p.lastCorrect=null;});
-    online.question=onlinePublicQuestion(); resetOnlineLocal(); onlineBroadcast();
+    online.players.forEach(function(p){p.answered=false;p.answerIndex=null;p.answerText=null;
+      p.lastCorrect=null;p.missed=false;p.wasOut=p.out;});
+    online.question=onlinePublicQuestion(); resetOnlineLocal(true); onlineBroadcastTwice();
   }else if(online.phase==='roundEnd'){
     onlineStartRound(online.round+1);
   }
@@ -5232,108 +5372,264 @@ function onlineAdvance(){
 function onlineEndGame(){
   if(!online||online.role!=='host') return;
   online.phase='ended'; online.message='Der Gastgeber hat das Spiel beendet. Danke fürs Mitspielen! 🌙';
-  onlineBroadcast();
+  onlineBroadcastTwice();
+}
+function onlineStopTimers(){
+  if(!online) return;
+  if(online.watchdog) window.clearInterval(online.watchdog);
+  if(online.graceTimer) window.clearTimeout(online.graceTimer);
+  if(online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+  online.watchdog=null; online.graceTimer=null; online.reconnectTimer=null;
 }
 function onlineLeave(){
   if(online){
-    try{ if(online.role==='guest'&&online.hostConn) online.hostConn.send({type:'leave'}); }catch(e){}
+    try{ if(online.role==='guest'&&online.hostConn)
+      online.hostConn.send({type:'leave',token:online.guestToken||''}); }catch(e){}
+    onlineStopTimers();
     try{ if(online.peer) online.peer.destroy(); }catch(e){}
   }
   online=null; state.roomCode=''; state.screen='start'; state.overlay='none'; clearPhone(); render();
+}
+/* Gast: regelmäßig prüfen, ob der Gastgeber noch antwortet.
+   Antwort ohne Bestätigung erneut senden, Stand abfragen und
+   bei Verbindungsabbruch automatisch neu verbinden. */
+function onlineGuestWatchdog(){
+  if(!online||online.role!=='guest'||online.phase==='ended') return;
+  var now=Date.now();
+  if(online.hostConn&&online.connOpen&&now-(online.lastPingAt||0)>4000){
+    online.lastPingAt=now;
+    try{ online.hostConn.send({type:'ping',token:online.guestToken}); }catch(e){}
+  }
+  var pending=online.pendingAnswer;
+  if(pending&&!pending.acked&&!pending.warned&&now-(pending.firstSentAt||pending.sentAt)>6000){
+    pending.warned=true; render();
+  }
+  if(pending&&!pending.acked&&now-pending.sentAt>2500){
+    pending.sentAt=now;
+    onlineSendToHost({type:'answer',round:pending.round,step:pending.step,index:pending.index,
+      text:pending.text,question:pending.question,token:online.guestToken});
+  }
+  if(online.phase!=='connecting'&&online.lastHostAt&&now-online.lastHostAt>7000&&online.connOpen){
+    try{ online.hostConn.send({type:'sync',token:online.guestToken}); }catch(e){}
+  }
+  if(online.lastHostAt&&now-online.lastHostAt>12000&&!online.reconnecting){
+    onlineReconnect(false);
+  }
+}
+function onlineHostWatchdog(){
+  if(!online||online.role!=='host') return;
+  var now=Date.now(), changed=false;
+  online.players.forEach(function(p){
+    if(p.host||!p.connected) return;
+    if(p.lastSeen&&now-p.lastSeen>25000){
+      p.connected=false; p.disconnectedAt=now; changed=true;
+    }
+  });
+  if(changed){ onlineMaybeReveal(false); onlineBroadcast(); }
+}
+function onlineStartWatchdog(){
+  if(!online||online.watchdog) return;
+  online.watchdog=window.setInterval(function(){
+    if(!online) return;
+    if(online.role==='guest') onlineGuestWatchdog();
+    else onlineHostWatchdog();
+  },2000);
+}
+function onlineReconnect(manual){
+  if(!online||online.role!=='guest'||online.phase==='ended') return;
+  if(online.reconnecting&&!manual) return;
+  if(manual) online.reconnectAttempts=0;
+  online.reconnecting=true;
+  online.reconnectAttempts=(online.reconnectAttempts||0)+1;
+  online.message='Verbindung wird neu aufgebaut … einen Moment 🌙';
+  render();
+  onlineGuestConnect(true);
 }
 function peerIdForCode(code){ return 'noor-mhallah-'+code.toLowerCase(); }
 function onlineCreateRoom(name){
   if(typeof Peer==='undefined'){ state.roomError='Online geht gerade nicht. Prüfe bitte deine Internetverbindung.'; render(); return; }
   var code=makeRoomCode();
-  online={role:'host',code:code,myId:'host',phase:'lobby',round:1,step:0,players:[
-    {id:'host',name:name,host:true,connected:true,points:0,basePoints:0,step:0,out:false,jokers:0,answered:false,lastCorrect:null}],
+  online={role:'host',code:code,myId:'host',phase:'lobby',round:1,step:0,seq:0,
+    session:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    players:[{id:'host',name:name,host:true,connected:true,points:0,basePoints:0,step:0,
+      out:false,wasOut:false,missed:false,left:false,jokers:0,answered:false,
+      answerIndex:null,answerText:null,lastCorrect:null,conn:null,lastSeen:Date.now(),disconnectedAt:null}],
     conns:[],run:[],question:null,reveal:null,usedQuestions:{},message:'',peer:null,hostConn:null,connecting:true};
   state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
+  onlineStartWatchdog();
   var peer=new Peer(peerIdForCode(code)); online.peer=peer;
   peer.on('open',function(){ if(online){online.connecting=false; render();} });
   peer.on('connection',function(conn){
     conn.on('data',function(msg){
-      if(!online) return;
-      if(msg&&msg.type==='join'){
+      if(!online||!msg) return;
+      if(msg.type==='join'){
         var nm=String(msg.name||'Spieler').trim().slice(0,30)||'Spieler';
+        var id=(typeof msg.token==='string'&&msg.token)?msg.token:conn.peer;
         var existing=null;
-        online.players.forEach(function(p){if(p.id===conn.peer)existing=p;});
+        online.players.forEach(function(p){ if(p.id===id) existing=p; });
         if(!existing){
-          online.players.push({id:conn.peer,name:nm,host:false,connected:true,points:0,basePoints:0,step:0,out:false,jokers:0,answered:false,lastCorrect:null});
-        }else{existing.connected=true;existing.name=nm;}
-        if(online.conns.indexOf(conn)===-1)online.conns.push(conn);
-        try{conn.send({type:'welcome',id:conn.peer});}catch(e){}
+          var midGame=online.phase!=='lobby';
+          existing={id:id,name:nm,host:false,connected:true,points:0,basePoints:0,step:0,
+            out:midGame,wasOut:midGame,missed:false,left:false,jokers:0,answered:false,
+            answerIndex:null,answerText:null,lastCorrect:null,conn:conn,
+            lastSeen:Date.now(),disconnectedAt:null};
+          online.players.push(existing);
+        }else{
+          /* Gleicher Spieler verbindet sich neu: Punkte, Antwort und
+             Stand bleiben, nur die Verbindung wird ersetzt. */
+          existing.connected=true; existing.name=nm; existing.conn=conn;
+          existing.left=false; existing.disconnectedAt=null; existing.lastSeen=Date.now();
+        }
+        if(online.conns.indexOf(conn)===-1) online.conns.push(conn);
+        try{ conn.send({type:'welcome',id:id}); }catch(e){}
+        online.seq=(online.seq||0)+1;
+        onlineSendStateTo(conn,id);
         onlineBroadcast();
-      }else if(msg&&msg.type==='leave'){
-        online.players.forEach(function(p){if(p.id===conn.peer)p.connected=false;});
+      }else if(msg.type==='leave'){
+        var p=onlineFindPlayer(conn.peer,msg);
+        if(p&&p.conn===conn){
+          p.connected=false; p.left=true; p.disconnectedAt=Date.now(); p.conn=null;
+        }
         onlineMaybeReveal(false); onlineBroadcast();
       }else{
-        onlineHostMessage(conn.peer,msg);
+        onlineHostMessage(conn.peer,msg,conn);
       }
     });
     conn.on('close',function(){
-      if(!online)return;
-      online.players.forEach(function(p){if(p.id===conn.peer)p.connected=false;});
+      if(!online) return;
       online.conns=online.conns.filter(function(c){return c!==conn;});
-      onlineMaybeReveal(false); onlineBroadcast();
+      var changed=false;
+      online.players.forEach(function(p){
+        /* Nur die aktuelle Verbindung zählt. Eine alte, ersetzte
+           Verbindung darf den Spieler nicht als „weg“ markieren. */
+        if(p.conn===conn){
+          p.connected=false; p.disconnectedAt=Date.now(); p.conn=null; changed=true;
+        }
+      });
+      if(changed){ onlineMaybeReveal(false); onlineBroadcast(); }
     });
   });
   peer.on('error',function(err){
-    if(!online)return;
-    if(err&&err.type==='unavailable-id'){ onlineCreateRoom(name); return; }
+    if(!online) return;
+    if(err&&err.type==='unavailable-id'){ onlineStopTimers(); onlineCreateRoom(name); return; }
     online.message='Verbindung zum Online-Raum ist gerade schwierig. Bitte kurz warten oder Raum neu erstellen.';
     render();
   });
 }
 function onlineJoinRoom(name,code){
   if(typeof Peer==='undefined'){ state.roomError='Online geht gerade nicht. Prüfe bitte deine Internetverbindung.'; render(); return; }
-  online={role:'guest',code:code,myId:'',phase:'connecting',round:1,step:0,players:[],conns:[],run:[],
-    question:null,reveal:null,usedQuestions:{},message:'',peer:null,hostConn:null,connecting:true};
+  online={role:'guest',code:code,name:name,guestToken:onlineGuestToken(),myId:'',
+    phase:'connecting',round:1,step:0,seq:0,session:'',lastSeq:-1,players:[],conns:[],run:[],
+    question:null,reveal:null,usedQuestions:{},message:'',peer:null,hostConn:null,
+    connecting:true,connOpen:false,connGen:0,lastHostAt:0,lastPingAt:0,
+    pendingAnswer:null,reconnecting:false,reconnectAttempts:0,everConnected:false};
   state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
-  var peer=new Peer(); online.peer=peer;
-  var timeout=setTimeout(function(){
-    if(online&&online.phase==='connecting'){
+  onlineStartWatchdog();
+  onlineGuestConnect(false);
+}
+function onlineGuestConnect(isReconnect){
+  if(!online||online.role!=='guest') return;
+  var gen=(online.connGen||0)+1; online.connGen=gen;
+  var oldPeer=online.peer;
+  var peer=new Peer(); online.peer=peer; online.connOpen=false;
+  function current(){ return online&&online.role==='guest'&&online.connGen===gen; }
+  function scheduleRetry(){
+    if(!current()||online.phase==='ended') return;
+    online.connOpen=false; online.reconnecting=false;
+    if(!online.everConnected&&(online.reconnectAttempts||0)>=6){
+      online.phase='error';
       online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.';
-      online.phase='error'; render();
+      render(); return;
     }
-  },12000);
+    online.message='Verbindung zum Gastgeber ist weg. Ich verbinde neu … 🌙';
+    render();
+    if(online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+    online.reconnectTimer=window.setTimeout(function(){
+      if(online&&online.role==='guest'&&online.phase!=='ended') onlineReconnect(false);
+    },2500);
+  }
   peer.on('open',function(){
-    var conn=peer.connect(peerIdForCode(code),{reliable:true});
+    if(!current()) return;
+    var conn=peer.connect(peerIdForCode(online.code),{reliable:true});
     online.hostConn=conn;
-    conn.on('open',function(){ try{conn.send({type:'join',name:name});}catch(e){} });
+    conn.on('open',function(){
+      if(!current()) return;
+      online.connOpen=true; online.lastHostAt=Date.now();
+      try{ conn.send({type:'join',name:online.name,token:online.guestToken}); }catch(e){}
+      if(oldPeer&&oldPeer!==peer){ try{ oldPeer.destroy(); }catch(e){} }
+    });
     conn.on('data',function(msg){
-      if(!online||!msg)return;
-      if(msg.type==='welcome'){ online.myId=msg.id; clearTimeout(timeout); }
-      else if(msg.type==='state'){
-        clearTimeout(timeout);
+      if(!current()||!msg) return;
+      online.lastHostAt=Date.now();
+      if(msg.type==='welcome'){
+        online.myId=msg.id; online.everConnected=true;
+        online.reconnecting=false; online.reconnectAttempts=0; online.connecting=false;
+        if(online.message&&online.phase!=='error') online.message='';
+        /* Antwort, die unterwegs verloren ging, gleich noch einmal senden. */
+        var pending=online.pendingAnswer;
+        if(pending&&!pending.acked){
+          pending.sentAt=Date.now();
+          try{ conn.send({type:'answer',round:pending.round,step:pending.step,index:pending.index,
+            text:pending.text,question:pending.question,token:online.guestToken}); }catch(e){}
+        }
+        try{ conn.send({type:'sync',token:online.guestToken}); }catch(e){}
+        render();
+      }else if(msg.type==='ack'){
+        if(online.pendingAnswer&&msg.step===online.pendingAnswer.step&&msg.round===online.pendingAnswer.round){
+          online.pendingAnswer.acked=true;
+        }
+      }else if(msg.type==='pong'){
+        /* Verbindung lebt. */
+      }else if(msg.type==='state'){
+        if(msg.session&&online.session&&msg.session===online.session&&
+           typeof msg.seq==='number'&&msg.seq<online.lastSeq) return; /* alter Stand */
+        if(msg.session&&msg.session!==online.session){ online.session=msg.session; online.lastSeq=-1; }
+        if(typeof msg.seq==='number') online.lastSeq=msg.seq;
         var prevStep=online.step, prevPhase=online.phase, prevRound=online.round;
         online.phase=msg.phase; online.round=msg.round; online.step=msg.step;
         online.players=msg.players||[]; online.question=msg.question; online.reveal=msg.reveal;
         online.message=msg.message||''; online.connecting=false;
-        if(msg.phase==='question'&&(prevPhase!=='question'||prevStep!==msg.step||prevRound!==msg.round)) resetOnlineLocal();
+        online.everConnected=true; online.reconnecting=false; online.reconnectAttempts=0;
+        var newQuestion=msg.phase==='question'&&
+          (prevPhase!=='question'||prevStep!==msg.step||prevRound!==msg.round);
+        if(newQuestion) resetOnlineLocal(prevRound===msg.round&&
+          (prevPhase==='question'||prevPhase==='leaderboard'));
+        var me=myOnlinePlayer();
+        if(me&&me.answered){
+          if(online.pendingAnswer&&online.pendingAnswer.step===msg.step&&online.pendingAnswer.round===msg.round){
+            online.pendingAnswer.acked=true;
+            state.selected=online.pendingAnswer.index;
+          }else if(msg.you&&typeof msg.you.answerIndex==='number'){
+            state.selected=msg.you.answerIndex;
+          }
+        }
+        if(msg.phase==='leaderboard'||msg.phase==='roundEnd'||msg.phase==='ended'){
+          online.pendingAnswer=null;
+        }
         state.screen='lobby'; render();
       }
     });
-    conn.on('close',function(){
-      if(online&&online.phase!=='ended'){ online.phase='error';
-        online.message='Die Verbindung zum Gastgeber ist weg. Der Gastgeber muss online bleiben.'; render(); }
-    });
-    conn.on('error',function(){
-      if(online&&online.phase==='connecting'){ online.phase='error';
-        online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.'; render(); }
-    });
+    conn.on('close',function(){ if(current()&&online.phase!=='ended') scheduleRetry(); });
+    conn.on('error',function(){ if(current()&&online.phase!=='ended') scheduleRetry(); });
   });
   peer.on('error',function(err){
-    if(online&&online.phase==='connecting'&&err&&err.type==='peer-unavailable'){
-      clearTimeout(timeout); online.phase='error';
-      online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.'; render();
-    }
+    if(!current()||online.phase==='ended') return;
+    if(err&&err.type==='peer-unavailable'){ scheduleRetry(); }
   });
+  if(!isReconnect){
+    window.setTimeout(function(){
+      if(current()&&online.phase==='connecting'&&!online.everConnected){
+        online.phase='error';
+        online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.';
+        render();
+      }
+    },12000);
+  }
 }
 function onlinePlayersHtml(showPoints){
   var rows=online.players.map(function(p){
     var me=p.id===online.myId;
-    var status=p.connected?'verbunden':'nicht verbunden';
+    var status=p.connected?'verbunden':'Verbindung weg …';
     var extra='';
     if(showPoints){
       extra='<span class="player-points">'+fmt(p.points)+' Pkt.'+(p.out?' · raus':' · Stufe '+p.step)+
@@ -5355,7 +5651,10 @@ function onlineLobbyHtml(){
   if(online.phase==='connecting'){
     body='<p class="big-text">Einen Moment … ich verbinde dich mit dem Raum <b>'+esc(online.code)+'</b>.</p>';
   }else if(online.phase==='error'){
-    body='<p class="big-text">'+esc(online.message)+'</p>';
+    body='<p class="big-text">'+esc(online.message)+'</p>'+
+      (online.role==='guest'
+        ? '<button type="button" class="sky-btn next-round-btn" data-action="online-reconnect" aria-label="Nochmal verbinden">↻ Nochmal verbinden</button>'
+        : '');
   }else if(online.phase==='ended'){
     body='<p class="big-text">'+esc(online.message||'Das Spiel ist zu Ende.')+'</p>'+onlinePlayersHtml(true);
   }else if(online.phase==='lobby'){
@@ -5391,7 +5690,9 @@ function onlineLeaderboardHtml(){
     return '<div class="player-row"><span class="rank-num">'+(i+1)+'.</span>'+
       '<span class="player-main"><span class="player-name">'+esc(p.name)+(p.host?' 👑':'')+(p.id===online.myId?' (du)':'')+
       (p.lastCorrect===true?' ✓':(p.lastCorrect===false?' ✕':''))+'</span>'+
-      '<span class="player-status">'+(p.out?'raus für diese Runde':'noch dabei · Stufe '+p.step)+
+      '<span class="player-status">'+(p.missed
+        ? 'keine Antwort (Verbindung weg)'+(p.out?' · raus für diese Runde':' · noch dabei')
+        : (p.out?'raus für diese Runde':'noch dabei · Stufe '+p.step))+
       ' · Joker benutzt: '+(p.jokers||0)+'</span></span>'+
       '<span class="player-points-big">'+fmt(p.points)+'</span></div>';
   }).join('');
@@ -5405,6 +5706,10 @@ function onlineLeaderboardHtml(){
       '<button type="button" class="ghost-btn secondary-btn" data-action="online-end" aria-label="Spiel beenden">Spiel beenden</button>';
   }else{
     html+='<p class="big-text">Warte, der Gastgeber geht gleich weiter … 🌙</p>';
+    if(online.reconnecting||!online.connOpen){
+      html+='<p class="big-text">Verbindung wird neu aufgebaut …</p>'+
+        '<button type="button" class="ghost-btn secondary-btn" data-action="online-reconnect" aria-label="Nochmal verbinden">↻ Nochmal verbinden</button>';
+    }
   }
   return html;
 }
@@ -5422,7 +5727,19 @@ function onlineQuestionHtml(){
       '<span class="answer-text">'+esc(option)+'</span></button>';
   }).join('');
   var footer;
-  if(out) footer='<p class="footer-note">Du bist für diese Runde raus und schaust zu. Nächste Runde bist du wieder dabei 🌙</p>';
+  var reconnectBtn='<button type="button" class="ghost-btn secondary-btn" data-action="online-reconnect" aria-label="Nochmal verbinden">↻ Nochmal verbinden</button>';
+  if(online.role==='guest'&&(online.reconnecting||!online.connOpen)){
+    footer='<p class="footer-note">Verbindung zum Gastgeber ist weg. Ich verbinde neu …'+
+      (answered?' Deine Antwort wird noch einmal geschickt.':'')+'</p>'+reconnectBtn;
+  }else if(online.role==='guest'&&online.pendingAnswer&&!online.pendingAnswer.acked&&online.pendingAnswer.warned){
+    footer='<p class="footer-note">Deine Antwort ist noch nicht bestätigt. Ich schicke sie noch einmal …</p>'+reconnectBtn;
+  }else if(out) footer='<p class="footer-note">Du bist für diese Runde raus und schaust zu. Nächste Runde bist du wieder dabei 🌙</p>';
+  else if(answered&&online.role==='host'){
+    var waitingNames=online.players.filter(function(p){return !p.wasOut&&!p.answered;})
+      .map(function(p){return p.name+(p.connected?'':' (Verbindung weg)');});
+    footer='<p class="footer-note">✓ Deine Antwort ist da.'+
+      (waitingNames.length?' Warte auf: '+esc(waitingNames.join(', '))+' …':'')+'</p>';
+  }
   else if(answered) footer='<p class="footer-note">✓ Deine Antwort ist da. Warte auf die anderen …</p>';
   else footer='<p class="footer-note">Tippe auf deine Antwort. Joker benutzt: '+state.jokerCount+'</p>';
   return '<div class="game-screen">'+navBarHtml()+
@@ -5447,7 +5764,7 @@ function onlineCurrentForJoker(){
 }
 function onlineUseJoker(){
   state.jokerCount+=1;
-  onlineSendToHost({type:'joker'});
+  onlineSendToHost({type:'joker',count:state.jokerCount,token:online?online.guestToken||'':''});
 }
 
 render();
