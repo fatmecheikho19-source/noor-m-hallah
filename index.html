@@ -387,6 +387,22 @@
   .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;width:100%}
   .result-actions .ghost-btn{margin:0;padding:12px 8px}
   a.ghost-btn{display:flex;align-items:center;justify-content:center;text-align:center}
+
+  .players-card{margin-top:14px;padding:14px;width:100%;max-width:440px}
+  .players-card h3{margin:0 0 8px;font-size:20px}
+  .player-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid rgba(125,211,252,.18)}
+  .player-row:first-of-type{border-top:none}
+  .online-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.8)}
+  .dot-off{background:#64748b;box-shadow:none}
+  .player-main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .player-name{font-weight:800;overflow-wrap:anywhere}
+  .player-status,.player-points{color:var(--dim);font-size:13px}
+  .player-points-big{font-weight:800;color:var(--gold-light);font-size:18px}
+  .rank-num{font-weight:800;color:var(--sky-light);min-width:26px}
+  .online-room-line{margin:6px 0;text-align:center;color:var(--dim);font-size:13px;font-weight:700}
+  .game-screen .players-card{margin:8px auto 0;padding:8px 12px}
+  .game-screen .players-card h3{font-size:16px;margin-bottom:2px}
+  .game-screen .player-row{padding:4px 2px}
 </style>
 </head>
 <body>
@@ -394,6 +410,7 @@
   <div id="app"></div>
 </div>
 <div id="overlay-root"></div>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 "use strict";
 /* Noor M.Hallah – Offline-Datei zum Alleine-Spielen.
@@ -1566,11 +1583,2413 @@ var EXPERT = [
   },
 ];
 
+var EXTRA_EASY = [
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure steht am Ende des Korans?",
+  "options": [
+   "An-Nas",
+   "Al-Falaq",
+   "Al-Ikhlas",
+   "Al-Fatiha"
+  ],
+  "correct": 0,
+  "hint": "Sie bittet um Schutz vor dem Einflüsterer.",
+  "explanation": "An-Nas ist die 114. Sure.",
+  "tier": "easy"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure ist die Nummer 112?",
+  "options": [
+   "Al-Ikhlas",
+   "Al-Falaq",
+   "An-Nas",
+   "Al-Kawthar"
+  ],
+  "correct": 0,
+  "hint": "Sie betont die Einheit Allahs.",
+  "explanation": "Al-Ikhlas ist Sure 112.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure heißt auf Deutsch „Die Menschen“?",
+  "options": [
+   "An-Nas",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Der arabische Titel meint Menschen.",
+  "explanation": "An-Nas bedeutet Die Menschen.",
+  "tier": "easy"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure heißt „Der Elefant“?",
+  "options": [
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Qadr",
+   "Al-Lahab"
+  ],
+  "correct": 0,
+  "hint": "Ihr Titel nennt ein Tier.",
+  "explanation": "Al-Fil bedeutet Der Elefant.",
+  "tier": "easy"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure heißt „Die Zeit“?",
+  "options": [
+   "Al-Asr",
+   "Al-Fil",
+   "An-Nas",
+   "Al-Kafirun"
+  ],
+  "correct": 0,
+  "hint": "Sie ist eine kurze Sure.",
+  "explanation": "Al-Asr bedeutet Die Zeit.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Josef“?",
+  "options": [
+   "Yusuf",
+   "Maryam",
+   "Al-Fatiha",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie erzählt die Geschichte eines Propheten.",
+  "explanation": "Sure Yusuf ist nach dem Propheten Josef benannt.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Welcher Prophet wird in Sure Yusuf besonders ausführlich behandelt?",
+  "options": [
+   "Yusuf",
+   "Musa",
+   "Nuh",
+   "Ibrahim"
+  ],
+  "correct": 0,
+  "hint": "Der Name steht im Titel.",
+  "explanation": "Sure Yusuf erzählt die Geschichte von Yusuf.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Abraham auf Arabisch?",
+  "options": [
+   "Ibrahim",
+   "Ismail",
+   "Ishaq",
+   "Yaqub"
+  ],
+  "correct": 0,
+  "hint": "Er gilt als Stammvater vieler Propheten.",
+  "explanation": "Abraham heißt Ibrahim.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Moses auf Arabisch?",
+  "options": [
+   "Musa",
+   "Isa",
+   "Harun",
+   "Dawud"
+  ],
+  "correct": 0,
+  "hint": "Er führte die Israeliten aus Ägypten.",
+  "explanation": "Moses heißt Musa.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet David auf Arabisch?",
+  "options": [
+   "Dawud",
+   "Sulaiman",
+   "Ilyas",
+   "Ayyub"
+  ],
+  "correct": 0,
+  "hint": "Sein Sohn war Sulaiman.",
+  "explanation": "David heißt Dawud.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Salomo auf Arabisch?",
+  "options": [
+   "Sulaiman",
+   "Dawud",
+   "Yunus",
+   "Hud"
+  ],
+  "correct": 0,
+  "hint": "Er ist der Sohn von Dawud.",
+  "explanation": "Salomo heißt Sulaiman.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Jakob auf Arabisch?",
+  "options": [
+   "Yaqub",
+   "Yusuf",
+   "Ishaq",
+   "Ismail"
+  ],
+  "correct": 0,
+  "hint": "Er ist der Vater von Yusuf.",
+  "explanation": "Jakob heißt Yaqub.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Johannes auf Arabisch?",
+  "options": [
+   "Yahya",
+   "Zakariya",
+   "Isa",
+   "Idris"
+  ],
+  "correct": 0,
+  "hint": "Sein Vater war Zakariya.",
+  "explanation": "Johannes der Täufer heißt Yahya.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Welcher Prophet war der Vater von Sulaiman?",
+  "options": [
+   "Dawud",
+   "Musa",
+   "Yusuf",
+   "Yunus"
+  ],
+  "correct": 0,
+  "hint": "Er erhielt den Zabur.",
+  "explanation": "Dawud war der Vater von Sulaiman.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Welcher Prophet wird mit Geduld in schwerer Prüfung verbunden?",
+  "options": [
+   "Ayyub",
+   "Harun",
+   "Hud",
+   "Salih"
+  ],
+  "correct": 0,
+  "hint": "Er wird oft als Vorbild der Standhaftigkeit genannt.",
+  "explanation": "Ayyub ist für seine Geduld bekannt.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wer war der Bruder des Propheten Musa?",
+  "options": [
+   "Harun",
+   "Yusuf",
+   "Ishaq",
+   "Ismail"
+  ],
+  "correct": 0,
+  "hint": "Er unterstützte Musa.",
+  "explanation": "Harun war der Bruder von Musa.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wer war der Sohn von Ibrahim und Hajar?",
+  "options": [
+   "Ismail",
+   "Ishaq",
+   "Yusuf",
+   "Yahya"
+  ],
+  "correct": 0,
+  "hint": "Seine Geschichte ist mit Mekka verbunden.",
+  "explanation": "Ismail war der Sohn von Ibrahim und Hajar.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie lautet das arabische Wort für Engel?",
+  "options": [
+   "Malaika",
+   "Sadaqa",
+   "Salah",
+   "Sawm"
+  ],
+  "correct": 0,
+  "hint": "Es ist ein Pluralwort.",
+  "explanation": "Malaika bedeutet Engel.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt das rituelle Gebet auf Arabisch?",
+  "options": [
+   "Salah",
+   "Zakat",
+   "Sawm",
+   "Haddsch"
+  ],
+  "correct": 0,
+  "hint": "Es wird fünfmal täglich verrichtet.",
+  "explanation": "Salah bezeichnet das rituelle Gebet.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die vollständige rituelle Ganzkörperwaschung?",
+  "options": [
+   "Ghusl",
+   "Wudu",
+   "Tayammum",
+   "Ihram"
+  ],
+  "correct": 0,
+  "hint": "Es geht um den ganzen Körper.",
+  "explanation": "Ghusl bezeichnet die Ganzkörperwaschung.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Gebetsrichtung?",
+  "options": [
+   "Qibla",
+   "Minbar",
+   "Mihrab",
+   "Adhan"
+  ],
+  "correct": 0,
+  "hint": "Sie weist zur Kaaba.",
+  "explanation": "Qibla bezeichnet die Gebetsrichtung.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt der Gebetsruf?",
+  "options": [
+   "Adhan",
+   "Iqama",
+   "Dua",
+   "Khutba"
+  ],
+  "correct": 0,
+  "hint": "Er ruft zum Gebet.",
+  "explanation": "Adhan ist der Gebetsruf.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Gebetsnische in einer Moschee?",
+  "options": [
+   "Mihrab",
+   "Minbar",
+   "Minarett",
+   "Sahn"
+  ],
+  "correct": 0,
+  "hint": "Sie zeigt die Gebetsrichtung an.",
+  "explanation": "Der Mihrab markiert die Qibla-Richtung.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Kanzel einer Moschee?",
+  "options": [
+   "Minbar",
+   "Mihrab",
+   "Minarett",
+   "Sahn"
+  ],
+  "correct": 0,
+  "hint": "Von dort wird oft die Freitagspredigt gehalten.",
+  "explanation": "Der Minbar ist die Kanzel.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Person, die zum Gebet ruft?",
+  "options": [
+   "Muezzin",
+   "Imam",
+   "Mufti",
+   "Qadi"
+  ],
+  "correct": 0,
+  "hint": "Sie spricht den Adhan.",
+  "explanation": "Der Muezzin ruft zum Gebet.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt das Mittagsgebet?",
+  "options": [
+   "Dhuhr",
+   "Fadschr",
+   "Maghrib",
+   "Ischa"
+  ],
+  "correct": 0,
+  "hint": "Es liegt nach dem Sonnenhöchststand.",
+  "explanation": "Dhuhr ist das Mittagsgebet.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt das Nachmittagsgebet?",
+  "options": [
+   "Asr",
+   "Fadschr",
+   "Maghrib",
+   "Ischa"
+  ],
+  "correct": 0,
+  "hint": "Es liegt zwischen Dhuhr und Maghrib.",
+  "explanation": "Asr ist das Nachmittagsgebet.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt das Nachtgebet?",
+  "options": [
+   "Ischa",
+   "Dhuhr",
+   "Asr",
+   "Fadschr"
+  ],
+  "correct": 0,
+  "hint": "Es ist das fünfte Pflichtgebet.",
+  "explanation": "Ischa ist das Nachtgebet.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie viele Pflicht-Rakʿat hat das Fadschr-Gebet?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "correct": 0,
+  "hint": "Es ist das kürzeste Pflichtgebet.",
+  "explanation": "Fadschr hat zwei Pflicht-Rakʿat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie viele Pflicht-Rakʿat hat das Maghrib-Gebet?",
+  "options": [
+   "3",
+   "2",
+   "4",
+   "5"
+  ],
+  "correct": 0,
+  "hint": "Es hat eine ungerade Zahl.",
+  "explanation": "Maghrib hat drei Pflicht-Rakʿat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie viele Pflicht-Rakʿat hat das Dhuhr-Gebet?",
+  "options": [
+   "4",
+   "2",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "hint": "Gleich viele wie Asr und Ischa.",
+  "explanation": "Dhuhr hat vier Pflicht-Rakʿat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie viele Pflicht-Rakʿat hat das Asr-Gebet?",
+  "options": [
+   "4",
+   "2",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "hint": "Gleich viele wie Dhuhr.",
+  "explanation": "Asr hat vier Pflicht-Rakʿat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie viele Pflicht-Rakʿat hat das Ischa-Gebet?",
+  "options": [
+   "4",
+   "2",
+   "3",
+   "5"
+  ],
+  "correct": 0,
+  "hint": "Gleich viele wie Dhuhr.",
+  "explanation": "Ischa hat vier Pflicht-Rakʿat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Verbeugung im Gebet?",
+  "options": [
+   "Ruku",
+   "Sudschud",
+   "Qiyam",
+   "Taslim"
+  ],
+  "correct": 0,
+  "hint": "Sie erfolgt vor der Niederwerfung.",
+  "explanation": "Ruku bezeichnet die Verbeugung.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt das Stehen im Gebet?",
+  "options": [
+   "Qiyam",
+   "Ruku",
+   "Sudschud",
+   "Taslim"
+  ],
+  "correct": 0,
+  "hint": "Dabei werden Koranverse rezitiert.",
+  "explanation": "Qiyam bezeichnet das Stehen.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt der abschließende Friedensgruß im Gebet?",
+  "options": [
+   "Taslim",
+   "Takbir",
+   "Tawaf",
+   "Adhan"
+  ],
+  "correct": 0,
+  "hint": "Er wird zum Abschluss gesprochen.",
+  "explanation": "Taslim bezeichnet den abschließenden Friedensgruß.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Eröffnung mit „Allahu akbar“ im Gebet?",
+  "options": [
+   "Takbir",
+   "Taslim",
+   "Tashahhud",
+   "Adhan"
+  ],
+  "correct": 0,
+  "hint": "Es bedeutet Allah ist größer.",
+  "explanation": "Takbir ist das Aussprechen von Allahu akbar.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Welcher Wochentag ist für das Gemeinschafts-Freitagsgebet wichtig?",
+  "options": [
+   "Freitag",
+   "Montag",
+   "Mittwoch",
+   "Sonntag"
+  ],
+  "correct": 0,
+  "hint": "Die arabische Bezeichnung lautet Dschumuʿa.",
+  "explanation": "Das Freitagsgebet findet am Freitag statt.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Was bedeutet „Alhamdulillah“?",
+  "options": [
+   "Alles Lob gebührt Allah",
+   "Allah ist größer",
+   "Ich bitte um Vergebung",
+   "Friede sei mit dir"
+  ],
+  "correct": 0,
+  "hint": "Es ist eine Lobpreisung.",
+  "explanation": "Alhamdulillah bedeutet Alles Lob gebührt Allah.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Was bedeutet „Allahu akbar“?",
+  "options": [
+   "Allah ist größer",
+   "Friede sei mit dir",
+   "Im Namen Allahs",
+   "Ich bitte um Vergebung"
+  ],
+  "correct": 0,
+  "hint": "Es ist Teil des Gebetsrufes.",
+  "explanation": "Allahu akbar bedeutet Allah ist größer.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Was bedeutet „Astaghfirullah“?",
+  "options": [
+   "Ich bitte Allah um Vergebung",
+   "Allah ist größer",
+   "Im Namen Allahs",
+   "Friede sei mit dir"
+  ],
+  "correct": 0,
+  "hint": "Es ist ein Ausdruck der Reue.",
+  "explanation": "Astaghfirullah bedeutet Ich bitte Allah um Vergebung.",
+  "tier": "medium"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Wie heißt das Gedenken Allahs mit Lobpreisungen?",
+  "options": [
+   "Dhikr",
+   "Tawaf",
+   "Zakat",
+   "Sawm"
+  ],
+  "correct": 0,
+  "hint": "Es umfasst etwa Subhanallah.",
+  "explanation": "Dhikr bedeutet Gedenken Allahs.",
+  "tier": "medium"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Welche Frucht wird traditionell oft zum Fastenbrechen gegessen?",
+  "options": [
+   "Dattel",
+   "Feige",
+   "Olive",
+   "Granatapfel"
+  ],
+  "correct": 0,
+  "hint": "Sie stammt von einer Palme.",
+  "explanation": "Datteln sind eine verbreitete Speise beim Iftar.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Wie heißt das Totengebet?",
+  "options": [
+   "Salat al-Janaza",
+   "Salat al-Istikhara",
+   "Tarawih",
+   "Witr"
+  ],
+  "correct": 0,
+  "hint": "Es wird für Verstorbene verrichtet.",
+  "explanation": "Salat al-Janaza ist das Totengebet.",
+  "tier": "medium"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Wie antwortet man auf „Assalamu alaikum“?",
+  "options": [
+   "Wa alaikum assalam",
+   "Inschallah",
+   "Bismillah",
+   "Allahu akbar"
+  ],
+  "correct": 0,
+  "hint": "Man erwidert den Friedensgruß.",
+  "explanation": "Wa alaikum assalam bedeutet Und mit euch sei Friede.",
+  "tier": "easy"
+ }
+];
+var EXTRA_MEDIUM = [
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure ist die Nummer 113?",
+  "options": [
+   "Al-Falaq",
+   "An-Nas",
+   "Al-Ikhlas",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie handelt vom Schutz vor Übel.",
+  "explanation": "Al-Falaq ist Sure 113.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure heißt „Die Morgendämmerung“?",
+  "options": [
+   "Al-Falaq",
+   "Al-Mulk",
+   "Al-Fil",
+   "Al-Maun"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 113.",
+  "explanation": "Al-Falaq wird als Die Morgendämmerung übersetzt.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Maria“?",
+  "options": [
+   "Maryam",
+   "Yusuf",
+   "Hud",
+   "Luqman"
+  ],
+  "correct": 0,
+  "hint": "Sie ist nach der Mutter von Isa benannt.",
+  "explanation": "Sure Maryam ist nach Maria benannt.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Noah auf Arabisch?",
+  "options": [
+   "Nuh",
+   "Hud",
+   "Salih",
+   "Idris"
+  ],
+  "correct": 0,
+  "hint": "Seine Geschichte umfasst die Arche.",
+  "explanation": "Noah heißt im Arabischen Nuh.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Jesus auf Arabisch?",
+  "options": [
+   "Isa",
+   "Yahya",
+   "Zakariya",
+   "Idris"
+  ],
+  "correct": 0,
+  "hint": "Seine Mutter heißt Maryam.",
+  "explanation": "Jesus heißt Isa.",
+  "tier": "easy"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Wie heißt der Prophet Jonas auf Arabisch?",
+  "options": [
+   "Yunus",
+   "Yusuf",
+   "Yaqub",
+   "Yahya"
+  ],
+  "correct": 0,
+  "hint": "Er wird mit dem großen Fisch verbunden.",
+  "explanation": "Jonas heißt Yunus.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Welcher Prophet war der Vater von Yahya?",
+  "options": [
+   "Zakariya",
+   "Ibrahim",
+   "Musa",
+   "Nuh"
+  ],
+  "correct": 0,
+  "hint": "Er betete um ein Kind.",
+  "explanation": "Zakariya war der Vater von Yahya.",
+  "tier": "medium"
+ },
+ {
+  "category": "Andere Propheten",
+  "question": "Welcher Prophet wurde vom großen Fisch verschlungen?",
+  "options": [
+   "Yunus",
+   "Yusuf",
+   "Musa",
+   "Ibrahim"
+  ],
+  "correct": 0,
+  "hint": "Seine Geschichte zeigt Reue und Bittgebet.",
+  "explanation": "Es war Yunus.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt das Fasten auf Arabisch?",
+  "options": [
+   "Sawm",
+   "Salah",
+   "Zakat",
+   "Dua"
+  ],
+  "correct": 0,
+  "hint": "Es ist eine der fünf Säulen.",
+  "explanation": "Sawm bezeichnet das Fasten.",
+  "tier": "easy"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die kleinere Pilgerfahrt nach Mekka?",
+  "options": [
+   "Umra",
+   "Haddsch",
+   "Tawaf",
+   "Ihram"
+  ],
+  "correct": 0,
+  "hint": "Sie ist nicht an die Haddsch-Tage gebunden.",
+  "explanation": "Umra ist die kleinere Pilgerfahrt.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Ersatzreinigung mit sauberer Erde unter bestimmten Bedingungen?",
+  "options": [
+   "Tayammum",
+   "Wudu",
+   "Ghusl",
+   "Tawaf"
+  ],
+  "correct": 0,
+  "hint": "Sie kommt bei fehlendem oder nicht nutzbarem Wasser infrage.",
+  "explanation": "Tayammum ist die rituelle Ersatzreinigung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt die Ansprache beim Freitagsgebet?",
+  "options": [
+   "Khutba",
+   "Adhan",
+   "Wudu",
+   "Tawaf"
+  ],
+  "correct": 0,
+  "hint": "Sie wird vor dem Gemeinschaftsgebet gehalten.",
+  "explanation": "Khutba bezeichnet die Predigt.",
+  "tier": "medium"
+ },
+ {
+  "category": "Gebet & Alltag",
+  "question": "Wie heißt der Gebetsleiter?",
+  "options": [
+   "Imam",
+   "Muezzin",
+   "Khatib",
+   "Mufti"
+  ],
+  "correct": 0,
+  "hint": "Er leitet das Gemeinschaftsgebet.",
+  "explanation": "Imam ist der Gebetsleiter.",
+  "tier": "easy"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Wie heißt der Monat vor Ramadan im islamischen Kalender?",
+  "options": [
+   "Schaban",
+   "Schawwal",
+   "Muharram",
+   "Radschab"
+  ],
+  "correct": 0,
+  "hint": "Er ist der achte Monat.",
+  "explanation": "Schaban liegt vor Ramadan.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Wie heißt der Monat nach Ramadan?",
+  "options": [
+   "Schawwal",
+   "Schaban",
+   "Radschab",
+   "Safar"
+  ],
+  "correct": 0,
+  "hint": "In ihm liegt das Fest des Fastenbrechens.",
+  "explanation": "Schawwal folgt auf Ramadan.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Welcher Monat ist der erste im islamischen Kalender?",
+  "options": [
+   "Muharram",
+   "Ramadan",
+   "Schawwal",
+   "Dhul-Hiddscha"
+  ],
+  "correct": 0,
+  "hint": "Er folgt auf Dhul-Hiddscha.",
+  "explanation": "Muharram ist der erste islamische Monat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Welcher Monat ist der zwölfte im islamischen Kalender?",
+  "options": [
+   "Dhul-Hiddscha",
+   "Muharram",
+   "Ramadan",
+   "Schaban"
+  ],
+  "correct": 0,
+  "hint": "In ihm findet der Haddsch statt.",
+  "explanation": "Dhul-Hiddscha ist der zwölfte Monat.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Wie viele Monate hat der islamische Kalender?",
+  "options": [
+   "12",
+   "10",
+   "11",
+   "13"
+  ],
+  "correct": 0,
+  "hint": "Es ist dieselbe Monatsanzahl wie im gregorianischen Kalender.",
+  "explanation": "Der islamische Kalender hat zwölf Monate.",
+  "tier": "easy"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Worauf basiert der islamische Kalender hauptsächlich?",
+  "options": [
+   "Mondzyklen",
+   "Sonnenwenden",
+   "Jahreszeiten",
+   "Sternzeichen"
+  ],
+  "correct": 0,
+  "hint": "Die Monate beginnen nach dem Mond.",
+  "explanation": "Der islamische Kalender ist ein Mondkalender.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "Wie heißt das Opferfest?",
+  "options": [
+   "Id al-Adha",
+   "Id al-Fitr",
+   "Aschura",
+   "Laylat al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Es fällt in die Haddsch-Zeit.",
+  "explanation": "Id al-Adha ist das Opferfest.",
+  "tier": "easy"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "In welchem islamischen Monat liegt das Opferfest?",
+  "options": [
+   "Dhul-Hiddscha",
+   "Ramadan",
+   "Schawwal",
+   "Safar"
+  ],
+  "correct": 0,
+  "hint": "Es ist der Pilgermonat.",
+  "explanation": "Das Opferfest liegt im Dhul-Hiddscha.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "An welchem Tag des Dhul-Hiddscha beginnt das Opferfest?",
+  "options": [
+   "10.",
+   "1.",
+   "15.",
+   "27."
+  ],
+  "correct": 0,
+  "hint": "Es folgt auf den Arafat-Tag.",
+  "explanation": "Id al-Adha beginnt am 10. Dhul-Hiddscha.",
+  "tier": "hard"
+ },
+ {
+  "category": "Islam & Ramadan",
+  "question": "An welchem Tag des Dhul-Hiddscha liegt der Arafat-Tag?",
+  "options": [
+   "9.",
+   "8.",
+   "10.",
+   "12."
+  ],
+  "correct": 0,
+  "hint": "Er liegt unmittelbar vor dem Opferfest.",
+  "explanation": "Der Arafat-Tag ist der 9. Dhul-Hiddscha.",
+  "tier": "hard"
+ },
+ {
+  "category": "Mekka & Kaaba",
+  "question": "Wie heißt das siebenmalige Umrunden der Kaaba?",
+  "options": [
+   "Tawaf",
+   "Saʿi",
+   "Ramy",
+   "Ihram"
+  ],
+  "correct": 0,
+  "hint": "Es geschieht bei Haddsch und Umra.",
+  "explanation": "Tawaf ist das Umrunden der Kaaba.",
+  "tier": "medium"
+ },
+ {
+  "category": "Mekka & Kaaba",
+  "question": "Wie heißt das Gehen zwischen Safa und Marwa?",
+  "options": [
+   "Saʿi",
+   "Tawaf",
+   "Ihram",
+   "Ramy"
+  ],
+  "correct": 0,
+  "hint": "Es gehört zu Haddsch und Umra.",
+  "explanation": "Saʿi ist das Gehen zwischen Safa und Marwa.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Wie heißt die Auswanderung von Mekka nach Medina?",
+  "options": [
+   "Hidschra",
+   "Isra",
+   "Miradsch",
+   "Umra"
+  ],
+  "correct": 0,
+  "hint": "Sie markiert den Beginn der islamischen Zeitrechnung.",
+  "explanation": "Die Auswanderung heißt Hidschra.",
+  "tier": "easy"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Welcher Berg ist mit der Höhle Hira verbunden?",
+  "options": [
+   "Dschabal an-Nur",
+   "Uhud",
+   "Arafat",
+   "Sinai"
+  ],
+  "correct": 0,
+  "hint": "Sein Name bedeutet Berg des Lichts.",
+  "explanation": "Die Höhle Hira liegt am Dschabal an-Nur.",
+  "tier": "hard"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Wer war der zweite der vier rechtgeleiteten Kalifen?",
+  "options": [
+   "Umar",
+   "Abu Bakr",
+   "Uthman",
+   "Ali"
+  ],
+  "correct": 0,
+  "hint": "Er folgte auf Abu Bakr.",
+  "explanation": "Umar war der zweite Kalif.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Wer war der dritte der vier rechtgeleiteten Kalifen?",
+  "options": [
+   "Uthman",
+   "Umar",
+   "Ali",
+   "Abu Bakr"
+  ],
+  "correct": 0,
+  "hint": "Unter ihm wurde eine maßgebliche Koranfassung verbreitet.",
+  "explanation": "Uthman war der dritte Kalif.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Wer war der vierte der vier rechtgeleiteten Kalifen?",
+  "options": [
+   "Ali",
+   "Uthman",
+   "Umar",
+   "Abu Bakr"
+  ],
+  "correct": 0,
+  "hint": "Er war ein Vetter und Schwiegersohn des Propheten.",
+  "explanation": "Ali war der vierte Kalif.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Wie heißt die große Moschee um die Kaaba?",
+  "options": [
+   "Masdschid al-Haram",
+   "Al-Aqsa",
+   "Quba",
+   "An-Nabawi"
+  ],
+  "correct": 0,
+  "hint": "Sie liegt in Mekka.",
+  "explanation": "Masdschid al-Haram umgibt die Kaaba.",
+  "tier": "easy"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "In welcher Stadt steht die Al-Aqsa-Moschee?",
+  "options": [
+   "Jerusalem",
+   "Mekka",
+   "Medina",
+   "Kairo"
+  ],
+  "correct": 0,
+  "hint": "Sie liegt in der Altstadt.",
+  "explanation": "Die Al-Aqsa-Moschee befindet sich in Jerusalem.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Welche Sure behandelt besonders die Nacht der Bestimmung?",
+  "options": [
+   "Al-Qadr",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Maun"
+  ],
+  "correct": 0,
+  "hint": "Ihr Name bedeutet Bestimmung.",
+  "explanation": "Sure Al-Qadr behandelt Laylat al-Qadr.",
+  "tier": "medium"
+ },
+ {
+  "category": "Islamische Geschichte",
+  "question": "Wie viele Monate nennt Sure Al-Qadr zum Vergleich mit Laylat al-Qadr?",
+  "options": [
+   "1000",
+   "100",
+   "500",
+   "1200"
+  ],
+  "correct": 0,
+  "hint": "Es ist eine vierstellige Zahl.",
+  "explanation": "Die Nacht wird als besser als tausend Monate beschrieben.",
+  "tier": "medium"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Was bedeutet „Bismillah“ am Anfang einer Handlung?",
+  "options": [
+   "Im Namen Allahs",
+   "Friede sei mit dir",
+   "Allah ist größer",
+   "Gepriesen sei Allah"
+  ],
+  "correct": 0,
+  "hint": "Es ist eine Anrufung vor einer Handlung.",
+  "explanation": "Bismillah bedeutet Im Namen Allahs.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Was bedeutet „Subhanallah“?",
+  "options": [
+   "Gepriesen sei Allah",
+   "Im Namen Allahs",
+   "Friede sei mit dir",
+   "So Allah will"
+  ],
+  "correct": 0,
+  "hint": "Es ist eine Form des Dhikr.",
+  "explanation": "Subhanallah ist eine Lobpreisung Allahs.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Was bedeutet „Inschallah“?",
+  "options": [
+   "So Allah will",
+   "Alles Lob gebührt Allah",
+   "Gott vergib mir",
+   "Friede sei mit dir"
+  ],
+  "correct": 0,
+  "hint": "Es wird für zukünftige Vorhaben gesagt.",
+  "explanation": "Inschallah bedeutet So Allah will.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Wie heißt das persönliche Bittgebet?",
+  "options": [
+   "Dua",
+   "Adhan",
+   "Khutba",
+   "Salah"
+  ],
+  "correct": 0,
+  "hint": "Es kann in eigenen Worten gesprochen werden.",
+  "explanation": "Dua bezeichnet das Bittgebet.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Wie heißt eine freiwillige Spende?",
+  "options": [
+   "Sadaqa",
+   "Zakat",
+   "Haddsch",
+   "Sawm"
+  ],
+  "correct": 0,
+  "hint": "Sie ist nicht auf eine feste Pflichtabgabe beschränkt.",
+  "explanation": "Sadaqa ist eine freiwillige Wohltätigkeit.",
+  "tier": "easy"
+ },
+ {
+  "category": "Akhlaq & Dua",
+  "question": "Wie heißt der islamische Gruß „Friede sei mit euch“?",
+  "options": [
+   "Assalamu alaikum",
+   "Alhamdulillah",
+   "Astaghfirullah",
+   "Allahu akbar"
+  ],
+  "correct": 0,
+  "hint": "Es ist eine Friedensformel.",
+  "explanation": "Assalamu alaikum bedeutet Friede sei mit euch.",
+  "tier": "easy"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt ein einzelner Vers im Koran?",
+  "options": [
+   "Aya",
+   "Sure",
+   "Dschuz",
+   "Hadith"
+  ],
+  "correct": 0,
+  "hint": "Viele davon bilden eine Sure.",
+  "explanation": "Ein Koranvers heißt Aya.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt die Überlieferungskette eines Hadith?",
+  "options": [
+   "Isnad",
+   "Matn",
+   "Tafsir",
+   "Fiqh"
+  ],
+  "correct": 0,
+  "hint": "Sie nennt die Überliefernden.",
+  "explanation": "Isnad bezeichnet die Überlieferungskette.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt die Auslegung des Korans?",
+  "options": [
+   "Tafsir",
+   "Fiqh",
+   "Isnad",
+   "Tajwid"
+  ],
+  "correct": 0,
+  "hint": "Sie erklärt Verse und Zusammenhänge.",
+  "explanation": "Tafsir ist die Koranauslegung.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt die islamische Rechtswissenschaft?",
+  "options": [
+   "Fiqh",
+   "Tafsir",
+   "Tajwid",
+   "Matn"
+  ],
+  "correct": 0,
+  "hint": "Sie behandelt rechtliche Fragen.",
+  "explanation": "Fiqh ist die islamische Rechtswissenschaft.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Welche Stadt wurde früher Yathrib genannt?",
+  "options": [
+   "Medina",
+   "Mekka",
+   "Kairo",
+   "Bagdad"
+  ],
+  "correct": 0,
+  "hint": "Der Prophet wanderte dorthin aus.",
+  "explanation": "Medina hieß früher Yathrib.",
+  "tier": "medium"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie hieß der Vater des Propheten Mohammed ﷺ?",
+  "options": [
+   "Abdullah",
+   "Abu Talib",
+   "Abd al-Muttalib",
+   "Hamza"
+  ],
+  "correct": 0,
+  "hint": "Er starb vor der Geburt seines Sohnes.",
+  "explanation": "Abdullah war der Vater des Propheten.",
+  "tier": "medium"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Welche Schlacht fand im Jahr 624 statt?",
+  "options": [
+   "Badr",
+   "Uhud",
+   "Khandaq",
+   "Hunain"
+  ],
+  "correct": 0,
+  "hint": "Sie gilt als frühe wichtige Schlacht.",
+  "explanation": "Die Schlacht von Badr fand 624 statt.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Welche Schlacht fand im Jahr 625 statt?",
+  "options": [
+   "Uhud",
+   "Badr",
+   "Khandaq",
+   "Hunain"
+  ],
+  "correct": 0,
+  "hint": "Sie ist nach einem Berg bei Medina benannt.",
+  "explanation": "Die Schlacht von Uhud fand 625 statt.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie heißt der Grabenkrieg um Medina im Jahr 627?",
+  "options": [
+   "Khandaq",
+   "Badr",
+   "Uhud",
+   "Hunain"
+  ],
+  "correct": 0,
+  "hint": "Sein Name bedeutet Graben.",
+  "explanation": "Die Grabenschlacht wird Khandaq genannt.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie heißt die Nacht- und Himmelsreise in der islamischen Überlieferung?",
+  "options": [
+   "Isra und Miradsch",
+   "Hidschra und Haddsch",
+   "Tawaf und Saʿi",
+   "Suhur und Iftar"
+  ],
+  "correct": 0,
+  "hint": "Sie ist mit Jerusalem und dem Himmel verbunden.",
+  "explanation": "Die Reise heißt Isra und Miradsch.",
+  "tier": "medium"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie heißt der erste Teil der Nachtreise?",
+  "options": [
+   "Isra",
+   "Miradsch",
+   "Hidschra",
+   "Tawaf"
+  ],
+  "correct": 0,
+  "hint": "Er bezeichnet die nächtliche Reise.",
+  "explanation": "Isra ist die Nachtreise.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie heißt der Aufstieg in den Himmel bei der Nachtreise?",
+  "options": [
+   "Miradsch",
+   "Isra",
+   "Hidschra",
+   "Ihram"
+  ],
+  "correct": 0,
+  "hint": "Er folgt auf die Nachtreise.",
+  "explanation": "Miradsch bezeichnet den Himmelsaufstieg.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie heißt die Kaaba-Bedeckung?",
+  "options": [
+   "Kiswa",
+   "Ihram",
+   "Mihrab",
+   "Minbar"
+  ],
+  "correct": 0,
+  "hint": "Es ist ein besticktes Tuch.",
+  "explanation": "Kiswa heißt die Bedeckung der Kaaba.",
+  "tier": "hard"
+ },
+ {
+  "category": "Prophet Mohammed ﷺ",
+  "question": "Wie heißt der schwarze Stein an der Kaaba?",
+  "options": [
+   "Hadschar al-Aswad",
+   "Maqam Ibrahim",
+   "Safa",
+   "Marwa"
+  ],
+  "correct": 0,
+  "hint": "Er ist in eine Ecke der Kaaba eingelassen.",
+  "explanation": "Hadschar al-Aswad ist der Schwarze Stein.",
+  "tier": "hard"
+ }
+];
+var EXTRA_HARD = [
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt ein Kapitel im Koran?",
+  "options": [
+   "Sure",
+   "Aya",
+   "Dschuz",
+   "Hadith"
+  ],
+  "correct": 0,
+  "hint": "Der Koran enthält 114 davon.",
+  "explanation": "Ein Kapitel im Koran heißt Sure.",
+  "tier": "easy"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt ein Bericht über Worte oder Handlungen des Propheten?",
+  "options": [
+   "Hadith",
+   "Sure",
+   "Aya",
+   "Adhan"
+  ],
+  "correct": 0,
+  "hint": "Solche Berichte werden über Überlieferungsketten weitergegeben.",
+  "explanation": "Ein Hadith berichtet über Aussagen oder Handlungen des Propheten.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt der eigentliche Wortlaut eines Hadith?",
+  "options": [
+   "Matn",
+   "Isnad",
+   "Fiqh",
+   "Tafsir"
+  ],
+  "correct": 0,
+  "hint": "Er ist vom Überliefererweg zu unterscheiden.",
+  "explanation": "Matn bezeichnet den Inhaltstext des Hadith.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt die Lehre von der korrekten Koranrezitation?",
+  "options": [
+   "Tajwid",
+   "Tafsir",
+   "Fiqh",
+   "Isnad"
+  ],
+  "correct": 0,
+  "hint": "Sie betrifft Aussprache und Rezitationsregeln.",
+  "explanation": "Tajwid bezeichnet Regeln der Koranrezitation.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Wie heißt die Gebetsperlenkette oft?",
+  "options": [
+   "Tasbih",
+   "Mihrab",
+   "Minbar",
+   "Ihram"
+  ],
+  "correct": 0,
+  "hint": "Sie kann beim Dhikr helfen.",
+  "explanation": "Tasbih bezeichnet unter anderem eine Gebetsperlenkette.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welches Tier kommt in der Sure An-Naml im Titel vor?",
+  "options": [
+   "Ameise",
+   "Biene",
+   "Elefant",
+   "Spinne"
+  ],
+  "correct": 0,
+  "hint": "Sie ist die 27. Sure.",
+  "explanation": "An-Naml bedeutet Die Ameisen.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welches Tier kommt in der Sure Al-Baqara im Titel vor?",
+  "options": [
+   "Kuh",
+   "Biene",
+   "Ameise",
+   "Pferd"
+  ],
+  "correct": 0,
+  "hint": "Sie ist die längste Sure.",
+  "explanation": "Al-Baqara bedeutet Die Kuh.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Tisch“?",
+  "options": [
+   "Al-Maida",
+   "An-Nisa",
+   "Al-Anam",
+   "Al-Fatiha"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 5.",
+  "explanation": "Al-Maida bedeutet Der Tisch.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Herrschaft“?",
+  "options": [
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil",
+   "An-Nas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 67.",
+  "explanation": "Al-Mulk bedeutet Die Herrschaft.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Beben“?",
+  "options": [
+   "Az-Zalzala",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Ikhlas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 99.",
+  "explanation": "Az-Zalzala bedeutet Das Beben.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Ungläubigen“?",
+  "options": [
+   "Al-Kafirun",
+   "Al-Ikhlas",
+   "Al-Falaq",
+   "An-Nas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 109.",
+  "explanation": "Al-Kafirun bedeutet Die Ungläubigen.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Palmefasern“?",
+  "options": [
+   "Al-Masad",
+   "Al-Ikhlas",
+   "Al-Falaq",
+   "Al-Kawthar"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 111.",
+  "explanation": "Al-Masad bedeutet Die Palmfasern.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Mensch“?",
+  "options": [
+   "Al-Insan",
+   "An-Nas",
+   "Al-Asr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 76.",
+  "explanation": "Al-Insan bedeutet Der Mensch.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Pilgerfahrt“?",
+  "options": [
+   "Al-Haddsch",
+   "Al-Umra",
+   "Al-Mulk",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 22.",
+  "explanation": "Al-Haddsch bedeutet Die Pilgerfahrt.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Erzählung“?",
+  "options": [
+   "Al-Qasas",
+   "Al-Asr",
+   "Al-Fil",
+   "Al-Falaq"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 28.",
+  "explanation": "Al-Qasas bedeutet Die Erzählung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Luqman“?",
+  "options": [
+   "Luqman",
+   "Yusuf",
+   "Maryam",
+   "Hud"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 31.",
+  "explanation": "Sure Luqman ist nach Luqman benannt.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Gruppen“?",
+  "options": [
+   "Az-Zumar",
+   "Al-Mulk",
+   "An-Nas",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 39.",
+  "explanation": "Az-Zumar bedeutet Die Gruppen.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Rauch“?",
+  "options": [
+   "Ad-Duchan",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Ikhlas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 44.",
+  "explanation": "Ad-Duchan bedeutet Der Rauch.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Gemächer“?",
+  "options": [
+   "Al-Hudschurat",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 49.",
+  "explanation": "Al-Hudschurat bedeutet Die Gemächer.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Mond“?",
+  "options": [
+   "Al-Qamar",
+   "An-Nadschm",
+   "Al-Mulk",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 54.",
+  "explanation": "Al-Qamar bedeutet Der Mond.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Ereignis“?",
+  "options": [
+   "Al-Waqia",
+   "Al-Qadr",
+   "Al-Fil",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 56.",
+  "explanation": "Al-Waqia bedeutet Das Ereignis.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Versammlung“?",
+  "options": [
+   "Al-Haschr",
+   "Al-Qadr",
+   "Al-Fil",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 59.",
+  "explanation": "Al-Haschr bedeutet Die Versammlung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Scheidung“?",
+  "options": [
+   "At-Talaq",
+   "Al-Qadr",
+   "Al-Fil",
+   "Al-Mulk"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 65.",
+  "explanation": "At-Talaq bedeutet Die Scheidung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Feder“?",
+  "options": [
+   "Al-Qalam",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 68.",
+  "explanation": "Al-Qalam bedeutet Die Feder.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Aufstiegswege“?",
+  "options": [
+   "Al-Maaridsch",
+   "Al-Qadr",
+   "Al-Fil",
+   "Al-Mulk"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 70.",
+  "explanation": "Al-Maaridsch bedeutet Die Aufstiegswege.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Gesandten“?",
+  "options": [
+   "Al-Mursalat",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 77.",
+  "explanation": "Al-Mursalat bedeutet Die Entsandten.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Entreißenden“?",
+  "options": [
+   "An-Naziat",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 79.",
+  "explanation": "An-Naziat bedeutet Die Entreißenden.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Spaltung“?",
+  "options": [
+   "Al-Infitar",
+   "Al-Fil",
+   "Al-Qadr",
+   "Al-Mulk"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 82.",
+  "explanation": "Al-Infitar bedeutet Das Zerbrechen oder Die Spaltung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Aufspaltung“?",
+  "options": [
+   "Al-Inschiqaq",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 84.",
+  "explanation": "Al-Inschiqaq bedeutet Das Sich-Spalten.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Nachtbesucher“?",
+  "options": [
+   "At-Tariq",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 86.",
+  "explanation": "At-Tariq bedeutet Der Nachtbesucher.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Überdeckende“?",
+  "options": [
+   "Al-Ghaschiya",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 88.",
+  "explanation": "Al-Ghaschiya bedeutet Die Überdeckende.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Stadt“?",
+  "options": [
+   "Al-Balad",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 90.",
+  "explanation": "Al-Balad bedeutet Die Stadt.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Nacht“?",
+  "options": [
+   "Al-Lail",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 92.",
+  "explanation": "Al-Lail bedeutet Die Nacht.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Öffnung“?",
+  "options": [
+   "Asch-Scharh",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 94.",
+  "explanation": "Asch-Scharh bedeutet Das Öffnen oder Die Weitung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Anhängsel“?",
+  "options": [
+   "Al-Alaq",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 96.",
+  "explanation": "Al-Alaq bedeutet Das Anhängsel.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Rennenden“?",
+  "options": [
+   "Al-Adiyat",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 100.",
+  "explanation": "Al-Adiyat bedeutet Die Rennenden.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Streben nach Mehr“?",
+  "options": [
+   "At-Takathur",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 102.",
+  "explanation": "At-Takathur bedeutet Das Wetteifern um Mehr.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Quraisch“?",
+  "options": [
+   "Quraisch",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 106.",
+  "explanation": "Sure Quraisch ist nach dem Stamm benannt.",
+  "tier": "hard"
+ }
+];
+var EXTRA_EXPERT = [
+ {
+  "category": "Der Koran",
+  "question": "Welches Tier kommt in der Sure An-Nahl im Titel vor?",
+  "options": [
+   "Biene",
+   "Ameise",
+   "Elefant",
+   "Spinne"
+  ],
+  "correct": 0,
+  "hint": "Die Sure heißt auf Deutsch Die Bienen.",
+  "explanation": "An-Nahl bedeutet Die Bienen.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welches Tier kommt in der Sure Al-Ankabut im Titel vor?",
+  "options": [
+   "Spinne",
+   "Biene",
+   "Elefant",
+   "Kuh"
+  ],
+  "correct": 0,
+  "hint": "Sie ist die 29. Sure.",
+  "explanation": "Al-Ankabut bedeutet Die Spinne.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Frauen“?",
+  "options": [
+   "An-Nisa",
+   "Al-Maida",
+   "Al-Anam",
+   "Al-Araf"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 4.",
+  "explanation": "An-Nisa bedeutet Die Frauen.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Licht“?",
+  "options": [
+   "An-Nur",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 24.",
+  "explanation": "An-Nur bedeutet Das Licht.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Freitag“?",
+  "options": [
+   "Al-Dschumuʿa",
+   "Al-Asr",
+   "Al-Qadr",
+   "Al-Fatiha"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 62.",
+  "explanation": "Al-Dschumuʿa bedeutet Der Freitag.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Heuchler“?",
+  "options": [
+   "Al-Munafiqun",
+   "Al-Kafirun",
+   "Al-Ikhlas",
+   "An-Nas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 63.",
+  "explanation": "Al-Munafiqun bedeutet Die Heuchler.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Sieg“?",
+  "options": [
+   "An-Nasr",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 110.",
+  "explanation": "An-Nasr bedeutet Die Hilfe oder Der Sieg.",
+  "tier": "medium"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Auferstehung“?",
+  "options": [
+   "Al-Qiyama",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 75.",
+  "explanation": "Al-Qiyama bedeutet Die Auferstehung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Propheten“?",
+  "options": [
+   "Al-Anbiya",
+   "Maryam",
+   "Yusuf",
+   "Al-Qasas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 21.",
+  "explanation": "Al-Anbiya bedeutet Die Propheten.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Gläubigen“?",
+  "options": [
+   "Al-Muminun",
+   "Al-Munafiqun",
+   "Al-Kafirun",
+   "Al-Ikhlas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 23.",
+  "explanation": "Al-Muminun bedeutet Die Gläubigen.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Römer“?",
+  "options": [
+   "Ar-Rum",
+   "Al-Fath",
+   "Al-Mulk",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 30.",
+  "explanation": "Ar-Rum bedeutet Die Römer.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Niederwerfung“?",
+  "options": [
+   "As-Sadschda",
+   "Al-Fatiha",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 32.",
+  "explanation": "As-Sadschda bedeutet Die Niederwerfung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Beratung“?",
+  "options": [
+   "Asch-Schura",
+   "Al-Mulk",
+   "Al-Asr",
+   "Al-Falaq"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 42.",
+  "explanation": "Asch-Schura bedeutet Die Beratung.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Knieenden“?",
+  "options": [
+   "Al-Dschathiya",
+   "Al-Mulk",
+   "Al-Qadr",
+   "An-Nas"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 45.",
+  "explanation": "Al-Dschathiya bedeutet Die Knieenden.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Stern“?",
+  "options": [
+   "An-Nadschm",
+   "Al-Qamar",
+   "Al-Mulk",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 53.",
+  "explanation": "An-Nadschm bedeutet Der Stern.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Barmherzige“?",
+  "options": [
+   "Ar-Rahman",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 55.",
+  "explanation": "Ar-Rahman bedeutet Der Barmherzige.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Eisen“?",
+  "options": [
+   "Al-Hadid",
+   "Al-Fil",
+   "Al-Mulk",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 57.",
+  "explanation": "Al-Hadid bedeutet Das Eisen.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Reihen“?",
+  "options": [
+   "As-Saff",
+   "Al-Fil",
+   "Al-Asr",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 61.",
+  "explanation": "As-Saff bedeutet Die Reihen.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Verbot“?",
+  "options": [
+   "At-Tahrim",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 66.",
+  "explanation": "At-Tahrim bedeutet Das Verbot.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Wahrheit“?",
+  "options": [
+   "Al-Haqqa",
+   "Al-Qadr",
+   "Al-Fil",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 69.",
+  "explanation": "Al-Haqqa bedeutet Die Wirklichkeit oder Die Wahrheit.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Verhüllten“?",
+  "options": [
+   "Al-Muddaththir",
+   "Al-Mulk",
+   "Al-Fil",
+   "Al-Qadr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 74.",
+  "explanation": "Al-Muddaththir bedeutet Der Bedeckte oder Verhüllte.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Nachricht“?",
+  "options": [
+   "An-Naba",
+   "Al-Mulk",
+   "Al-Fil",
+   "Al-Asr"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 78.",
+  "explanation": "An-Naba bedeutet Die Nachricht.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Er runzelte die Stirn“?",
+  "options": [
+   "Abasa",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 80.",
+  "explanation": "Abasa bedeutet Er runzelte die Stirn.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Betrüger beim Maß“?",
+  "options": [
+   "Al-Mutaffifin",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 83.",
+  "explanation": "Al-Mutaffifin betrifft Betrug beim Maß und Gewicht.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Sternbilder“?",
+  "options": [
+   "Al-Burudsch",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 85.",
+  "explanation": "Al-Burudsch bedeutet Die Sternbilder.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Höchste“?",
+  "options": [
+   "Al-Ala",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 87.",
+  "explanation": "Al-Ala bedeutet Der Höchste.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Morgenröte“?",
+  "options": [
+   "Al-Fadschr",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 89.",
+  "explanation": "Al-Fadschr bedeutet Die Morgenröte.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Sonne“?",
+  "options": [
+   "Asch-Schams",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 91.",
+  "explanation": "Asch-Schams bedeutet Die Sonne.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Vormittag“?",
+  "options": [
+   "Ad-Duha",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 93.",
+  "explanation": "Ad-Duha bedeutet Der Vormittag.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die Feige“?",
+  "options": [
+   "At-Tin",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 95.",
+  "explanation": "At-Tin bedeutet Die Feige.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der klare Beweis“?",
+  "options": [
+   "Al-Bayyina",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 98.",
+  "explanation": "Al-Bayyina bedeutet Der klare Beweis.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Das Verhängnis“?",
+  "options": [
+   "Al-Qaria",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 101.",
+  "explanation": "Al-Qaria bedeutet Das Verhängnis oder Das Klopfende.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Der Verleumder“?",
+  "options": [
+   "Al-Humaza",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 104.",
+  "explanation": "Al-Humaza bedeutet Der Verleumder.",
+  "tier": "hard"
+ },
+ {
+  "category": "Der Koran",
+  "question": "Welche Sure trägt den Namen „Die kleine Hilfeleistung“?",
+  "options": [
+   "Al-Maun",
+   "Al-Mulk",
+   "Al-Qadr",
+   "Al-Fil"
+  ],
+  "correct": 0,
+  "hint": "Sie ist Sure 107.",
+  "explanation": "Al-Maun bedeutet Die kleine Hilfeleistung.",
+  "tier": "hard"
+ }
+];
 var QUESTION_POOLS = {
-  easy: EASY.concat(EASY_EXTRA),
-  medium: MEDIUM.concat(MEDIUM_EXTRA),
-  hard: HARD.concat(HARD_EXTRA),
-  expert: EXPERT
+  easy: EASY.concat(EASY_EXTRA).concat(EXTRA_EASY),
+  medium: MEDIUM.concat(MEDIUM_EXTRA).concat(EXTRA_MEDIUM),
+  hard: HARD.concat(HARD_EXTRA).concat(EXTRA_HARD),
+  expert: EXPERT.concat(EXTRA_EXPERT)
 };
 var TIER_LABELS = { easy: "Leicht", medium: "Mittel", hard: "Schwer", expert: "Experten" };
 
@@ -1810,7 +4229,7 @@ var state = {
 };
 var checkTimer = null;
 
-function current() { return state.run[state.step]; }
+function current() { if (typeof online!=="undefined" && online && online.question) return onlineCurrentForJoker(); return state.run[state.step]; }
 function completedSteps() {
   var c = current();
   return state.phase === "revealed" && c && state.selected === c.correctIndex ? state.step + 1 : state.step;
@@ -1902,7 +4321,7 @@ function startHtml() {
     '<div class="room-divider" aria-hidden="true">oder mit Freunden</div>' +
     '<p class="font-display sky-text room-title">👥 Freunde-Raum</p>' +
     '<p class="room-note">Einer erstellt einen Raum und schickt den <b>Code</b> an die Freunde. ' +
-    'Alle mit demselben Code bekommen <b>dieselben Fragen</b>. Am Ende schickt jeder sein Ergebnis per WhatsApp in die Gruppe – wer hat die meisten Hassanat-Punkte? 🌙</p>' +
+    'Alle sehen live, <b>wer da ist</b>, bekommen <b>dieselben Fragen</b> und sehen nach jeder Frage die <b>Rangliste</b>. 🌙</p>' +
     '<button type="button" class="sky-btn room-create" data-action="room-create" aria-label="Freunde-Raum erstellen">👥 Raum erstellen</button>' +
     '<div class="room-join">' +
     '<input class="text-input" id="room-code" aria-label="Raum-Code von deinen Freunden" type="text" maxlength="8" ' +
@@ -1938,9 +4357,9 @@ function cleanRoomCode(raw) {
 }
 function roomInviteText() {
   return "🌙 Spiel mit mir Noor M.Hallah, das Islam Quiz!\n\n" +
-    "Öffne den Spiel-Link, schreib deinen Namen und tippe unten bei „Freunde-Raum“ auf „Beitreten“.\n" +
+    "Öffne den Spiel-Link: " + window.location.href.split("?")[0].split("#")[0] + "\nSchreib deinen Namen und tippe unten bei „Freunde-Raum“ auf „Beitreten“.\n" +
     "Unser Raum-Code ist: " + state.roomCode + "\n\n" +
-    "Alle mit diesem Code bekommen dieselben Fragen. Am Ende schickt jeder sein Ergebnis hier in die Gruppe. Viel Erfolg! 🏆";
+    "Wir sehen uns live im Raum, bekommen dieselben Fragen und sehen nach jeder Frage die Rangliste. Viel Erfolg! 🏆";
 }
 function resultText(info) {
   var lines = ["🌙 Noor M.Hallah – mein Ergebnis",
@@ -2171,7 +4590,7 @@ function whatsappText() {
   if (!c) return "";
   var lines = c.options.map(function (opt, i) { return LETTERS[i] + ": " + opt; });
   return "Assalamu alaikum! 🌙 Ich spiele Noor M.Hallah, das Islam Quiz, und brauche deine Hilfe in Runde " +
-    state.round + ", Stufe " + (state.step + 1) + ":\n\n" + c.question.question + "\n\n" +
+    ((typeof online!=="undefined"&&online)?online.round:state.round) + ", Stufe " + (((typeof online!=="undefined"&&online)?online.step:state.step) + 1) + ":\n\n" + c.question.question + "\n\n" +
     lines.join("\n") + "\n\nWas denkst du, welche Antwort ist richtig?";
 }
 function overlayShell(title, bodyHtml) {
@@ -2256,8 +4675,8 @@ function overlayHtml() {
       "<li><strong>Anruf</strong> – Kontakt wählen oder Nummer schreiben und anrufen.</li></ul>" +
       "<p><strong>Mit Freunden spielen:</strong> Einer tippt auf „Raum erstellen“ und bekommt einen Code. " +
       "Alle Freunde öffnen den Spiel-Link, schreiben ihren Namen, geben denselben Code ein und tippen auf „Beitreten“. " +
-      "Dann bekommen alle dieselben Fragen, und jeder hat seine eigenen vier Joker. Die anderen sehen nicht, welchen Joker du genommen hast – " +
-      "im Ergebnis steht nur: „Joker benutzt: 1“. Am Ende schickt jeder sein Ergebnis per WhatsApp in die Gruppe.</p>" +
+      "Alle sehen live in der Lobby, wer da ist. Dann bekommen alle dieselben Fragen, jeder antwortet auf seinem Handy, und nach jeder Frage kommt die Rangliste. Jeder hat seine eigenen vier Joker. Die anderen sehen nicht, welchen Joker du genommen hast – " +
+      "es steht nur: „Joker benutzt: 1“. Der Gastgeber muss online bleiben, sonst endet der Raum.</p>" +
       "<p>Es gibt keine Uhr. Du hast alle Zeit der Welt. Viel Erfolg! 🌙</p></div>" +
       '<button type="button" class="sky-btn overlay-action" data-action="close-overlay" aria-label="Verstanden, Fenster schließen">Verstanden</button>');
   }
@@ -2301,14 +4720,14 @@ function overlayHtml() {
 /* ---------------- Ablauf ---------------- */
 function render() {
   var app = document.getElementById("app");
-  if (state.screen === "lobby") app.innerHTML = lobbyHtml();
+  if (state.screen === "lobby") app.innerHTML = (typeof online!=="undefined"&&online)?onlineLobbyHtml():lobbyHtml();
   else if (state.screen === "game") app.innerHTML = gameHtml();
   else if (state.screen === "roundComplete") app.innerHTML = roundCompleteHtml();
   else if (state.screen === "end") app.innerHTML = endHtml();
   else app.innerHTML = startHtml();
   document.getElementById("overlay-root").innerHTML = overlayHtml();
   /* Spielbildschirm festhalten: Kopfzeile mit Raum, Runde und „Aufhören“ bleibt immer oben sichtbar */
-  var inGame = state.screen === "game";
+  var inGame = state.screen === "game" || (typeof online!=="undefined"&&online&&online.phase==="question");
   document.documentElement.classList.toggle("is-game", inGame);
   document.body.classList.toggle("is-game", inGame);
   window.scrollTo(0, 0);
@@ -2421,6 +4840,11 @@ function nextAfterReveal() {
 function openJoker(kind) {
   if (state.phase !== "answering" || state.jokersUsed[kind]) return;
   if (kind === "fifty") {
+    if (typeof online!=="undefined" && online && online.question) {
+      state.removed = {};
+      online.question.fiftyRemove.forEach(function(i){ state.removed[i]=true; });
+      state.jokersUsed.fifty = true; onlineUseJoker(); render(); return;
+    }
     var c = current();
     if (!c) return;
     var wrong = [0, 1, 2, 3].filter(function (i) {
@@ -2436,7 +4860,7 @@ function openJoker(kind) {
   }
   if (kind === "tipp") {
     state.jokersUsed.tipp = true;
-    state.jokerCount += 1;
+    if (typeof online!=="undefined" && online) onlineUseJoker(); else state.jokerCount += 1;
     state.overlay = "tipp";
     render();
     return;
@@ -2517,8 +4941,8 @@ document.addEventListener("click", function (event) {
   else if (action === "close-overlay") closeOverlay();
   else if (action === "pick-contact") handlePickContact();
   else if (action === "use-phone-joker") {
-    if (state.overlay === "whatsapp" && !state.jokersUsed.whatsapp) { state.jokersUsed.whatsapp = true; state.jokerCount += 1; }
-    if (state.overlay === "call" && !state.jokersUsed.call) { state.jokersUsed.call = true; state.jokerCount += 1; }
+    if (state.overlay === "whatsapp" && !state.jokersUsed.whatsapp) { state.jokersUsed.whatsapp = true; if (typeof online!=="undefined"&&online) onlineUseJoker(); else state.jokerCount += 1; }
+    if (state.overlay === "call" && !state.jokersUsed.call) { state.jokersUsed.call = true; if (typeof online!=="undefined"&&online) onlineUseJoker(); else state.jokerCount += 1; }
     /* Fenster bleibt offen, bis sie selbst mit ✕ oder „Zurück“ schließt.
        Die Nummer wird beim Schließen gelöscht. */
     window.setTimeout(render, 0);
@@ -2568,12 +4992,8 @@ document.addEventListener("click", function (event) {
     state.playerName = name.slice(0, 30);
     state.nameInput = state.playerName;
     if (action === "room-create") {
-      state.roomCode = makeRoomCode();
-      state.codeInput = state.roomCode;
-      state.roomError = "";
-      state.copyMessage = "";
-      state.screen = "lobby";
-      render();
+      state.roomError = ""; state.copyMessage = "";
+      onlineCreateRoom(state.playerName);
     } else {
       var codeEl = document.getElementById("room-code");
       var code = cleanRoomCode(codeEl ? codeEl.value : state.codeInput);
@@ -2584,14 +5004,26 @@ document.addEventListener("click", function (event) {
         if (codeFocus) codeFocus.focus();
         return;
       }
-      state.roomCode = code;
-      state.codeInput = code;
       state.roomError = "";
-      startGame(state.playerName, true);
+      onlineJoinRoom(state.playerName, code);
     }
   }
   else if (action === "room-start") startGame(state.playerName, true);
   else if (action === "room-back") { state.roomCode = ""; state.copyMessage = ""; state.screen = "start"; render(); }
+  else if (action === "online-start") { if (online && online.role==="host") onlineStartRound(1); }
+  else if (action === "online-next") onlineAdvance();
+  else if (action === "online-end") onlineEndGame();
+  else if (action === "online-force") onlineMaybeReveal(true);
+  else if (action === "online-leave") onlineLeave();
+  else if (action === "online-answer") {
+    var idx = parseInt(target.getAttribute("data-index"),10);
+    var me = myOnlinePlayer();
+    if (online && me && !me.answered && !me.out) {
+      state.selected = idx;
+      onlineSendToHost({type:"answer", step:online.step, index:idx});
+      render();
+    }
+  }
   else if (action === "copy-code") copyText(state.roomCode, "✓ Code kopiert: " + state.roomCode);
   else if (action === "copy-result" && state.endInfo) copyText(resultText(state.endInfo), "✓ Ergebnis kopiert – jetzt in WhatsApp einfügen.");
 });
@@ -2641,6 +5073,335 @@ document.addEventListener("input", function (event) {
     if (m) state.codeInput = m[1].toUpperCase();
   } catch (e) { /* ohne Code geht es auch */ }
 })();
+
+/* ---------------- Live-Online-Raum über PeerJS ----------------
+   Der Gastgeber ist der Host: Sein Handy führt den Raum.
+   Gäste verbinden sich direkt mit dem Gastgeber (P2P).
+   Kein eigener Server, kein Konto. Namen werden immer escaped,
+   Telefonnummern werden nie an andere Spieler gesendet. */
+var online = null;
+function onlineActive(){ return !!online; }
+function myOnlinePlayer(){
+  if(!online) return null;
+  for(var i=0;i<online.players.length;i++) if(online.players[i].id===online.myId) return online.players[i];
+  return null;
+}
+function onlineSnapshot(){
+  return {type:'state', code:online.code, phase:online.phase, round:online.round, step:online.step,
+    players:online.players.map(function(p){return {id:p.id,name:p.name,host:p.host,connected:p.connected,
+      points:p.points,step:p.step,out:p.out,jokers:p.jokers,answered:p.answered,lastCorrect:p.lastCorrect};}),
+    question:online.question, reveal:online.reveal, message:online.message||''};
+}
+function onlineBroadcast(){
+  if(!online||online.role!=='host') return;
+  var snap=onlineSnapshot();
+  online.conns.forEach(function(c){ try{c.send(snap);}catch(e){} });
+  render();
+}
+function onlineSendToHost(msg){
+  if(!online) return;
+  if(online.role==='host'){ onlineHostMessage(online.myId,msg); }
+  else if(online.hostConn){ try{online.hostConn.send(msg);}catch(e){} }
+}
+function onlinePickQuestions(round){
+  var tiers=tiersForRound(round), picked=[], used=online.usedQuestions;
+  tiers.forEach(function(tier){
+    var pool=QUESTION_POOLS[tier].filter(function(q){return !used[q.question];});
+    if(!pool.length) pool=QUESTION_POOLS[tier].slice();
+    var q=pool[Math.floor(Math.random()*pool.length)];
+    used[q.question]=true;
+    var opts=q.options.map(function(o,i){return {text:o,correct:i===q.correct};});
+    for(var i=opts.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;}
+    var correctIndex=0; opts.forEach(function(o,i){if(o.correct)correctIndex=i;});
+    var wrong=[0,1,2,3].filter(function(i){return i!==correctIndex;});
+    picked.push({category:q.category,question:q.question,options:opts.map(function(o){return o.text;}),
+      correctIndex:correctIndex,hint:q.hint,explanation:q.explanation,tier:tier,
+      fiftyRemove:[wrong[0],wrong[1]]});
+  });
+  return picked;
+}
+function onlinePublicQuestion(){
+  var q=online.run[online.step]; if(!q) return null;
+  return {category:q.category,question:q.question,options:q.options,hint:q.hint,tier:q.tier,fiftyRemove:q.fiftyRemove};
+}
+function onlineStartRound(round){
+  online.round=round; online.step=0; online.phase='question'; online.reveal=null; online.message='';
+  online.run=onlinePickQuestions(round);
+  online.players.forEach(function(p){p.out=false;p.step=0;p.answered=false;p.lastCorrect=null;p.jokers=0;
+    p.basePoints=p.points;});
+  online.question=onlinePublicQuestion();
+  resetOnlineLocal();
+  onlineBroadcast();
+}
+function resetOnlineLocal(){
+  state.selected=null; state.removed={}; state.phase='answering'; state.overlay='none'; clearPhone();
+  state.jokersUsed={fifty:false,tipp:false,whatsapp:false,call:false}; state.jokerCount=0;
+}
+function onlineMaybeReveal(force){
+  if(!online||online.role!=='host'||online.phase!=='question') return;
+  var active=online.players.filter(function(p){return !p.out;});
+  var waiting=active.filter(function(p){return p.connected&&!p.answered;});
+  if(waiting.length&&!force) { onlineBroadcast(); return; }
+  var q=online.run[online.step];
+  online.players.forEach(function(p){
+    if(p.out){p.lastCorrect=null;return;}
+    if(p.answered&&p.answerIndex===q.correctIndex){
+      p.lastCorrect=true; p.step=online.step+1;
+      p.points=p.basePoints+LADDER[online.step];
+    }else{
+      p.lastCorrect=false; p.out=true;
+      p.points=p.basePoints+safetyPoints(online.step);
+    }
+  });
+  online.reveal={correctIndex:q.correctIndex,explanation:q.explanation,question:q.question,options:q.options};
+  var stillIn=online.players.filter(function(p){return !p.out;});
+  online.phase=(online.step>=14||stillIn.length===0)?'roundEnd':'leaderboard';
+  onlineBroadcast();
+}
+function onlineHostMessage(fromId,msg){
+  if(!online||online.role!=='host'||!msg) return;
+  var p=null;
+  online.players.forEach(function(x){if(x.id===fromId)p=x;});
+  if(!p) return;
+  if(msg.type==='answer'&&online.phase==='question'&&!p.out&&!p.answered&&msg.step===online.step){
+    p.answered=true; p.answerIndex=msg.index;
+    if(fromId===online.myId){state.selected=msg.index;}
+    onlineMaybeReveal(false);
+  }else if(msg.type==='joker'){
+    p.jokers=Math.min(4,(p.jokers||0)+1); onlineBroadcast();
+  }
+}
+function onlineAdvance(){
+  if(!online||online.role!=='host') return;
+  if(online.phase==='leaderboard'){
+    online.step+=1; online.phase='question'; online.reveal=null;
+    online.players.forEach(function(p){p.answered=false;p.answerIndex=null;p.lastCorrect=null;});
+    online.question=onlinePublicQuestion(); resetOnlineLocal(); onlineBroadcast();
+  }else if(online.phase==='roundEnd'){
+    onlineStartRound(online.round+1);
+  }
+}
+function onlineEndGame(){
+  if(!online||online.role!=='host') return;
+  online.phase='ended'; online.message='Der Gastgeber hat das Spiel beendet. Danke fürs Mitspielen! 🌙';
+  onlineBroadcast();
+}
+function onlineLeave(){
+  if(online){
+    try{ if(online.role==='guest'&&online.hostConn) online.hostConn.send({type:'leave'}); }catch(e){}
+    try{ if(online.peer) online.peer.destroy(); }catch(e){}
+  }
+  online=null; state.roomCode=''; state.screen='start'; state.overlay='none'; clearPhone(); render();
+}
+function peerIdForCode(code){ return 'noor-mhallah-'+code.toLowerCase(); }
+function onlineCreateRoom(name){
+  if(typeof Peer==='undefined'){ state.roomError='Online geht gerade nicht. Prüfe bitte deine Internetverbindung.'; render(); return; }
+  var code=makeRoomCode();
+  online={role:'host',code:code,myId:'host',phase:'lobby',round:1,step:0,players:[
+    {id:'host',name:name,host:true,connected:true,points:0,basePoints:0,step:0,out:false,jokers:0,answered:false,lastCorrect:null}],
+    conns:[],run:[],question:null,reveal:null,usedQuestions:{},message:'',peer:null,hostConn:null,connecting:true};
+  state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
+  var peer=new Peer(peerIdForCode(code)); online.peer=peer;
+  peer.on('open',function(){ if(online){online.connecting=false; render();} });
+  peer.on('connection',function(conn){
+    conn.on('data',function(msg){
+      if(!online) return;
+      if(msg&&msg.type==='join'){
+        var nm=String(msg.name||'Spieler').trim().slice(0,30)||'Spieler';
+        var existing=null;
+        online.players.forEach(function(p){if(p.id===conn.peer)existing=p;});
+        if(!existing){
+          online.players.push({id:conn.peer,name:nm,host:false,connected:true,points:0,basePoints:0,step:0,out:false,jokers:0,answered:false,lastCorrect:null});
+        }else{existing.connected=true;existing.name=nm;}
+        if(online.conns.indexOf(conn)===-1)online.conns.push(conn);
+        try{conn.send({type:'welcome',id:conn.peer});}catch(e){}
+        onlineBroadcast();
+      }else if(msg&&msg.type==='leave'){
+        online.players.forEach(function(p){if(p.id===conn.peer)p.connected=false;});
+        onlineMaybeReveal(false); onlineBroadcast();
+      }else{
+        onlineHostMessage(conn.peer,msg);
+      }
+    });
+    conn.on('close',function(){
+      if(!online)return;
+      online.players.forEach(function(p){if(p.id===conn.peer)p.connected=false;});
+      online.conns=online.conns.filter(function(c){return c!==conn;});
+      onlineMaybeReveal(false); onlineBroadcast();
+    });
+  });
+  peer.on('error',function(err){
+    if(!online)return;
+    if(err&&err.type==='unavailable-id'){ onlineCreateRoom(name); return; }
+    online.message='Verbindung zum Online-Raum ist gerade schwierig. Bitte kurz warten oder Raum neu erstellen.';
+    render();
+  });
+}
+function onlineJoinRoom(name,code){
+  if(typeof Peer==='undefined'){ state.roomError='Online geht gerade nicht. Prüfe bitte deine Internetverbindung.'; render(); return; }
+  online={role:'guest',code:code,myId:'',phase:'connecting',round:1,step:0,players:[],conns:[],run:[],
+    question:null,reveal:null,usedQuestions:{},message:'',peer:null,hostConn:null,connecting:true};
+  state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
+  var peer=new Peer(); online.peer=peer;
+  var timeout=setTimeout(function(){
+    if(online&&online.phase==='connecting'){
+      online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.';
+      online.phase='error'; render();
+    }
+  },12000);
+  peer.on('open',function(){
+    var conn=peer.connect(peerIdForCode(code),{reliable:true});
+    online.hostConn=conn;
+    conn.on('open',function(){ try{conn.send({type:'join',name:name});}catch(e){} });
+    conn.on('data',function(msg){
+      if(!online||!msg)return;
+      if(msg.type==='welcome'){ online.myId=msg.id; clearTimeout(timeout); }
+      else if(msg.type==='state'){
+        clearTimeout(timeout);
+        var prevStep=online.step, prevPhase=online.phase, prevRound=online.round;
+        online.phase=msg.phase; online.round=msg.round; online.step=msg.step;
+        online.players=msg.players||[]; online.question=msg.question; online.reveal=msg.reveal;
+        online.message=msg.message||''; online.connecting=false;
+        if(msg.phase==='question'&&(prevPhase!=='question'||prevStep!==msg.step||prevRound!==msg.round)) resetOnlineLocal();
+        state.screen='lobby'; render();
+      }
+    });
+    conn.on('close',function(){
+      if(online&&online.phase!=='ended'){ online.phase='error';
+        online.message='Die Verbindung zum Gastgeber ist weg. Der Gastgeber muss online bleiben.'; render(); }
+    });
+    conn.on('error',function(){
+      if(online&&online.phase==='connecting'){ online.phase='error';
+        online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.'; render(); }
+    });
+  });
+  peer.on('error',function(err){
+    if(online&&online.phase==='connecting'&&err&&err.type==='peer-unavailable'){
+      clearTimeout(timeout); online.phase='error';
+      online.message='Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.'; render();
+    }
+  });
+}
+function onlinePlayersHtml(showPoints){
+  var rows=online.players.map(function(p){
+    var me=p.id===online.myId;
+    var status=p.connected?'verbunden':'nicht verbunden';
+    var extra='';
+    if(showPoints){
+      extra='<span class="player-points">'+fmt(p.points)+' Pkt.'+(p.out?' · raus':' · Stufe '+p.step)+
+        ' · Joker benutzt: '+(p.jokers||0)+'</span>';
+    }else if(online.phase==='question'){
+      extra='<span class="player-points">'+(p.out?'raus für diese Runde':(p.answered?'✓ geantwortet':'… denkt nach'))+
+        ' · Joker benutzt: '+(p.jokers||0)+'</span>';
+    }
+    return '<div class="player-row"><span class="online-dot'+(p.connected?'':' dot-off')+'" aria-hidden="true"></span>'+
+      '<span class="player-main"><span class="player-name">'+esc(p.name)+(p.host?' 👑 Gastgeber':'')+(me?' (du)':'')+'</span>'+
+      '<span class="player-status">'+status+'</span>'+extra+'</span></div>';
+  }).join('');
+  return '<section class="sky-frame players-card" aria-label="Wer ist da?">'+
+    '<h3 class="font-display sky-text">Wer ist da? ('+online.players.length+')</h3>'+rows+'</section>';
+}
+function onlineLobbyHtml(){
+  var waHref='https://api.whatsapp.com/send?text='+encodeURIComponent(roomInviteText());
+  var body='';
+  if(online.phase==='connecting'){
+    body='<p class="big-text">Einen Moment … ich verbinde dich mit dem Raum <b>'+esc(online.code)+'</b>.</p>';
+  }else if(online.phase==='error'){
+    body='<p class="big-text">'+esc(online.message)+'</p>';
+  }else if(online.phase==='ended'){
+    body='<p class="big-text">'+esc(online.message||'Das Spiel ist zu Ende.')+'</p>'+onlinePlayersHtml(true);
+  }else if(online.phase==='lobby'){
+    body='<p class="lobby-code-label">Euer Raum-Code</p>'+
+      '<p class="font-display gold-text lobby-code-value">'+esc(online.code)+'</p>'+
+      '<ol class="lobby-steps"><li>Schicke deinen Freunden den <b>Spiel-Link</b> (zum Beispiel per WhatsApp).</li>'+
+      '<li>Schicke ihnen diesen Code: <b>'+esc(online.code)+'</b></li>'+
+      '<li>Sie öffnen den Link in Safari, schreiben ihren Namen, geben den Code ein und tippen auf <b>Beitreten</b>. Kein Passwort, keine App nötig.</li></ol>'+
+      '<div class="lobby-actions">'+
+      '<button type="button" class="ghost-btn" data-action="copy-code" aria-label="Raum-Code kopieren">📋 Code kopieren</button>'+
+      '<a class="ghost-btn" href="'+esc(waHref)+'" target="_blank" rel="noreferrer" aria-label="Einladung mit Code per WhatsApp senden">💬 WhatsApp einladen</a></div>'+
+      (state.copyMessage?'<p class="copy-ok" role="status">'+esc(state.copyMessage)+'</p>':'<p class="copy-ok"></p>')+
+      onlinePlayersHtml(false)+
+      (online.role==='host'
+        ? '<button type="button" class="sky-btn next-round-btn" data-action="online-start" aria-label="Spiel starten">▸ Spiel starten</button>'+
+          '<p class="points-note">Am schönsten mit mindestens 2 Spielerinnen und Spielern. Alleine testen geht auch.</p>'
+        : '<p class="big-text">Du bist drin! Warte, bis der Gastgeber das Spiel startet … 🌙</p>');
+  }else if(online.phase==='question'){
+    return onlineQuestionHtml();
+  }else if(online.phase==='leaderboard'||online.phase==='roundEnd'){
+    body=onlineLeaderboardHtml();
+  }
+  return '<main class="page">'+smallTitleHtml()+
+    '<h2 class="font-display sky-text big-heading">Online-Raum</h2>'+body+
+    (online.message&&online.phase==='lobby'?'<p class="room-error" role="alert">'+esc(online.message)+'</p>':'')+
+    '<button type="button" class="ghost-btn secondary-btn" data-action="online-leave" aria-label="Raum verlassen">✕ Raum verlassen</button>'+
+    mosqueSvg()+'</main>';
+}
+function onlineLeaderboardHtml(){
+  var q=online.reveal||{};
+  var sorted=online.players.slice().sort(function(a,b){return b.points-a.points;});
+  var rows=sorted.map(function(p,i){
+    return '<div class="player-row"><span class="rank-num">'+(i+1)+'.</span>'+
+      '<span class="player-main"><span class="player-name">'+esc(p.name)+(p.host?' 👑':'')+(p.id===online.myId?' (du)':'')+
+      (p.lastCorrect===true?' ✓':(p.lastCorrect===false?' ✕':''))+'</span>'+
+      '<span class="player-status">'+(p.out?'raus für diese Runde':'noch dabei · Stufe '+p.step)+
+      ' · Joker benutzt: '+(p.jokers||0)+'</span></span>'+
+      '<span class="player-points-big">'+fmt(p.points)+'</span></div>';
+  }).join('');
+  var html='<section class="sky-frame players-card" aria-label="Rangliste">'+
+    '<h3 class="font-display sky-text">'+(online.phase==='roundEnd'?'🏆 Runde '+online.round+' zu Ende':'Rangliste · Runde '+online.round+' · Stufe '+(online.step+1))+'</h3>'+
+    (q.options?'<p class="feedback-line">Richtig war: '+LETTERS[q.correctIndex]+' – '+esc(q.options[q.correctIndex])+'</p>':'')+
+    (q.explanation?'<p class="feedback-explanation">'+esc(q.explanation)+'</p>':'')+rows+'</section>';
+  if(online.role==='host'){
+    html+='<button type="button" class="sky-btn next-round-btn" data-action="online-next" aria-label="Weiter">'+
+      (online.phase==='roundEnd'?'▸ Weiter zu Runde '+(online.round+1):'Weiter zu Stufe '+(online.step+2)+' ›')+'</button>'+
+      '<button type="button" class="ghost-btn secondary-btn" data-action="online-end" aria-label="Spiel beenden">Spiel beenden</button>';
+  }else{
+    html+='<p class="big-text">Warte, der Gastgeber geht gleich weiter … 🌙</p>';
+  }
+  return html;
+}
+function onlineQuestionHtml(){
+  var q=online.question; var me=myOnlinePlayer();
+  if(!q) return '<main class="page">'+smallTitleHtml()+'<p class="big-text">Einen Moment …</p></main>';
+  var answered=(me&&me.answered)||state.selected!==null, out=me&&me.out;
+  var answers=q.options.map(function(option,i){
+    var removed=!!state.removed[i];
+    var cls='answer-btn'+(removed?' answer-removed':'')+(state.selected===i?' answer-selected':'');
+    return '<button type="button" class="'+cls+'" data-action="online-answer" data-index="'+i+'"'+
+      ' aria-label="Antwort '+LETTERS[i]+': '+esc(option)+'"'+
+      (answered||out||removed?' disabled':'')+'>'+
+      '<span class="answer-letter" aria-hidden="true">'+LETTERS[i]+'</span>'+
+      '<span class="answer-text">'+esc(option)+'</span></button>';
+  }).join('');
+  var footer;
+  if(out) footer='<p class="footer-note">Du bist für diese Runde raus und schaust zu. Nächste Runde bist du wieder dabei 🌙</p>';
+  else if(answered) footer='<p class="footer-note">✓ Deine Antwort ist da. Warte auf die anderen …</p>';
+  else footer='<p class="footer-note">Tippe auf deine Antwort. Joker benutzt: '+state.jokerCount+'</p>';
+  return '<div class="game-screen">'+
+    '<div class="game-head"><p class="game-player">'+esc(state.playerName)+'</p>'+
+    '<span class="round-pill font-display">Runde '+online.round+'</span>'+
+    '<span class="step-info font-display">Stufe '+(online.step+1)+'/15</span>'+
+    '<button type="button" class="quit-btn" data-action="online-leave" aria-label="Raum verlassen">✕ Raum</button></div>'+
+    '<div class="game-jokers" aria-label="Joker">'+jokerButtonsHtml(!answered&&!out)+'</div>'+
+    '<p class="online-room-line">👥 Raum '+esc(online.code)+' · '+(me?fmt(me.points):0)+' Hassanat-Punkte</p>'+
+    '<section class="question-card sky-frame" aria-label="Frage">'+
+    '<p class="question-kicker">'+esc(q.category)+' · Runde '+online.round+' · Frage '+(online.step+1)+' · '+TIER_LABELS[q.tier]+'</p>'+
+    '<h2 class="question-text font-display">'+esc(q.question)+'</h2></section>'+
+    '<div class="answers-grid" role="group" aria-label="Antworten">'+answers+'</div>'+
+    onlinePlayersHtml(false)+
+    (online.role==='host'?'<button type="button" class="ghost-btn secondary-btn" data-action="online-force" aria-label="Antworten jetzt zeigen">Antworten jetzt zeigen</button>':'')+
+    '<div class="game-footer">'+footer+'</div></div>';
+}
+function onlineCurrentForJoker(){
+  if(!online||!online.question) return null;
+  return {question:{question:online.question.question,hint:online.question.hint,explanation:''},
+    options:online.question.options,correctIndex:-1,tier:online.question.tier};
+}
+function onlineUseJoker(){
+  state.jokerCount+=1;
+  onlineSendToHost({type:'joker'});
+}
+
 render();
 </script>
 </body>
