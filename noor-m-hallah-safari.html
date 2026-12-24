@@ -19,7 +19,9 @@
     --green:#1fae7a; --red:#e0483e;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;overscroll-behavior-y:none}
+  /* Im Spiel bleibt alles fest auf einem Bildschirm: nichts rutscht nach oben weg */
+  html.is-game,body.is-game{overflow:hidden;height:100%}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--night-deep); color:var(--text);
@@ -91,7 +93,9 @@
 
   /* ---------- Start / Pokal / Ergebnis ---------- */
   .page{
-    max-width:36rem;margin:0 auto;padding:28px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-width:36rem;margin:0 auto;
+    /* Oben Platz für Uhr und Dynamic Island lassen, sonst liegt die Schrift darunter versteckt */
+    padding:calc(28px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(16px + env(safe-area-inset-left,0px));
     display:flex;flex-direction:column;align-items:center;
   }
   .crescent{width:96px;height:96px}
@@ -102,7 +106,7 @@
   .small-title{margin:0;text-align:center;font-size:24px;font-weight:900}
   .small-subtitle{margin:2px 0 12px;text-align:center;font-size:16px;font-weight:700;letter-spacing:.04em;color:#9fd8ff}
   /* Startbildschirm kompakt: alles Wichtige auf einen Blick, ohne Scrollen */
-  .start-page{padding-top:14px}
+  .start-page{padding-top:calc(14px + env(safe-area-inset-top,0px))}
   .start-page .crescent{width:58px;height:58px}
   .start-page .game-title{margin-top:4px;font-size:37px}
   @media(min-width:640px){.start-page .game-title{font-size:44px}}
@@ -180,7 +184,9 @@
   .game-screen{
     max-width:64rem;margin:0 auto;height:100vh;height:100dvh;
     display:flex;flex-direction:column;
-    padding:8px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    /* Kopfzeile mit Name, Runde und „Aufhören“ unter Uhr/Dynamic Island beginnen lassen,
+       damit sie immer sichtbar ist und man die Seite nicht herunterziehen muss */
+    padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(12px + env(safe-area-inset-left,0px));
   }
   .game-head{flex:none;display:flex;align-items:center;gap:6px;min-height:36px}
   .game-player{flex:1;min-width:0;margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -274,7 +280,7 @@
     .game-revealed .question-text{font-size:19px}
   }
   @media(max-height:720px){
-    .game-screen{padding-top:6px}
+    .game-screen{padding-top:calc(6px + env(safe-area-inset-top,0px))}
     .game-jokers .joker-btn{min-height:44px}
     .game-jokers .joker-btn svg{width:18px;height:18px}
     .question-card{padding-top:8px;padding-bottom:8px}
@@ -310,9 +316,10 @@
   /* ---------- Fenster über dem Spiel, alle mit großem ✕ ---------- */
   .overlay-backdrop{
     position:fixed;inset:0;z-index:50;background:rgba(2,5,14,.78);
-    display:flex;align-items:center;justify-content:center;padding:16px;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));
   }
-  .overlay-panel{width:100%;max-width:30rem;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:20px}
+  .overlay-panel{width:100%;max-width:30rem;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:20px}
   .overlay-head{margin-bottom:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .overlay-head h2{margin:0;font-size:24px}
   .close-x{
@@ -2300,7 +2307,11 @@ function render() {
   else if (state.screen === "end") app.innerHTML = endHtml();
   else app.innerHTML = startHtml();
   document.getElementById("overlay-root").innerHTML = overlayHtml();
-  if (state.screen !== "game") window.scrollTo(0, 0);
+  /* Spielbildschirm festhalten: Kopfzeile mit Raum, Runde und „Aufhören“ bleibt immer oben sichtbar */
+  var inGame = state.screen === "game";
+  document.documentElement.classList.toggle("is-game", inGame);
+  document.body.classList.toggle("is-game", inGame);
+  window.scrollTo(0, 0);
 }
 function clearPhone() {
   state.phone = "";
