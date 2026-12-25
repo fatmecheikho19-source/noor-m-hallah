@@ -4234,6 +4234,9 @@ de: {
   roomNotFound: "Raum nicht gefunden. Prüfe den Code und ob der Gastgeber den Raum offen hat.",
   connLostRetry: "Verbindung zum Gastgeber ist weg. Ich verbinde neu … 🌙",
   peerHard: "Verbindung zum Online-Raum ist gerade schwierig. Bitte kurz warten oder Raum neu erstellen.",
+  versionMismatch: "Ihr habt verschiedene Spiel-Versionen. Bitte beide die Seite neu laden und dann einen neuen Raum machen.",
+  hostUnreachable: "Der Gastgeber ist gerade nicht erreichbar. Bitte prüfe den Code und ob der Gastgeber den Raum offen hat, und lade die Seite neu.",
+  versionLabel: "Version {v}",
   playerWord: "Spieler",
   connected: "verbunden", connAway: "Verbindung weg …",
   hostWord: "Gastgeber", youWord: "(du)",
@@ -4440,6 +4443,9 @@ ar: {
   roomNotFound: "لم تُوجد الغرفة. تحقق من الرمز ومن أن المضيف فتح الغرفة.",
   connLostRetry: "انقطع الاتصال بالمضيف. أعيد الاتصال … 🌙",
   peerHard: "الاتصال بغرفة الإنترنت صعب الآن. انتظر قليلًا أو أنشئ غرفة جديدة.",
+  versionMismatch: "لديكم إصدارات مختلفة من اللعبة. من فضلكم أعيدوا تحميل الصفحة عند الجميع ثم أنشئوا غرفة جديدة.",
+  hostUnreachable: "المضيف غير متاح الآن. تحقق من الرمز ومن أن المضيف فتح الغرفة، وأعد تحميل الصفحة.",
+  versionLabel: "الإصدار {v}",
   playerWord: "لاعب",
   connected: "متصل", connAway: "انقطع الاتصال …",
   hostWord: "المضيف", youWord: "(أنت)",
@@ -4646,6 +4652,9 @@ tr: {
   roomNotFound: "Oda bulunamadı. Kodu ve ev sahibinin odayı açık tuttuğunu kontrol et.",
   connLostRetry: "Ev sahibiyle bağlantı koptu. Yeniden bağlanıyorum … 🌙",
   peerHard: "Çevrimiçi odaya bağlantı şu an zor. Lütfen biraz bekle veya odayı yeniden kur.",
+  versionMismatch: "Farklı oyun sürümleriniz var. Lütfen herkes sayfayı yenilesin ve sonra yeni bir oda kurun.",
+  hostUnreachable: "Ev sahibine şu an ulaşılamıyor. Kodu ve ev sahibinin odayı açık tuttuğunu kontrol et ve sayfayı yenile.",
+  versionLabel: "Sürüm {v}",
   playerWord: "Oyuncu",
   connected: "bağlı", connAway: "Bağlantı koptu …",
   hostWord: "Ev sahibi", youWord: "(sen)",
@@ -4852,6 +4861,9 @@ en: {
   roomNotFound: "Room not found. Check the code and whether the host has the room open.",
   connLostRetry: "Connection to the host is gone. I'm reconnecting … 🌙",
   peerHard: "Connecting to the online room is difficult right now. Please wait a moment or create the room again.",
+  versionMismatch: "You have different game versions. Please both reload the page and then create a new room.",
+  hostUnreachable: "The host cannot be reached right now. Please check the code and whether the host has the room open, and reload the page.",
+  versionLabel: "Version {v}",
   playerWord: "Player",
   connected: "connected", connAway: "Connection gone …",
   hostWord: "Host", youWord: "(you)",
@@ -5385,6 +5397,7 @@ function startHtml() {
     '<p class="joker-note">' + esc(t("jokerNote")) + "</p>" +
     '<section class="sky-frame results-card" aria-label="' + esc(t("lastPlayersAria")) + '">' +
     '<h2 class="font-display sky-text">' + esc(t("lastPlayers")) + "</h2>" + resultsHtml("") + "</section>" +
+    '<p class="footer-note">' + esc(t("versionLabel", { v: APP_VERSION })) + "</p>" +
     mosqueSvg() +
     "</main>";
 }
@@ -6612,13 +6625,22 @@ function onlineReconnect(manual){
   onlineGuestConnect(true);
 }
 function peerIdForCode(code){ return 'noor-mhallah-'+code.toLowerCase(); }
-var PEER_OPTS={config:{iceServers:[
-  {urls:'stun:stun.l.google.com:19302'},
-  {urls:'stun:stun1.l.google.com:19302'},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443',
-         'turn:openrelay.metered.ca:443?transport=tcp'],
-   username:'openrelayproject',credential:'openrelayproject'}
-]}};
+var APP_VERSION='2026.12.25-2';
+/* Beitritt zuerst wie frueher, als es auf iPhone+Tablet ging: nur STUN.
+   Die OpenRelay-TURN-Eintraege haben den Beitritt auf Android blockiert
+   (ICE hing endlos). Erst wenn ein Versuch scheitert, kommen andere
+   Konfigurationen als Fallback, nie TURN als erste Wahl. */
+function peerOptsFor(attempt){
+  if(attempt===1) return {}; /* PeerJS-Standard */
+  if(attempt>=2) return {config:{iceServers:[
+    {urls:'stun:stun.l.google.com:19302'},
+    {urls:'turn:openrelay.metered.ca:443?transport=tcp',
+     username:'openrelayproject',credential:'openrelayproject'}]}};
+  return {config:{iceServers:[
+    {urls:'stun:stun.l.google.com:19302'},
+    {urls:'stun:stun1.l.google.com:19302'}]}};
+}
+var PEER_OPTS=peerOptsFor(0);
 
 /* ---- Nur ein Tab im Raum ----
    Mehrere offene Tabs kämpfen sonst um dieselbe Spieler-Identität:
@@ -6722,6 +6744,7 @@ function onlineCreateRoom(name,keepCode){
     conn.on('data',function(msg){
       if(!online||!msg) return;
       if(msg.type==='join'){
+        if(msg.v!==APP_VERSION){ try{ conn.send({type:'version-mismatch',v:APP_VERSION}); }catch(e){} return; }
         var nm=String(msg.name||t('playerWord')).trim().slice(0,30)||t('playerWord');
         var id=(typeof msg.token==='string'&&msg.token)?msg.token:conn.peer;
         var existing=null;
@@ -6743,7 +6766,7 @@ function onlineCreateRoom(name,keepCode){
           if(!existing.outByAnswer){ existing.out=false; existing.wasOut=false; }
         }
         if(online.conns.indexOf(conn)===-1) online.conns.push(conn);
-        try{ conn.send({type:'welcome',id:id}); }catch(e){}
+        try{ conn.send({type:'welcome',id:id,v:APP_VERSION}); }catch(e){}
         online.seq=(online.seq||0)+1;
         onlineSendStateTo(conn,id);
         onlineBroadcast();
@@ -6798,7 +6821,7 @@ function onlineGuestConnect(isReconnect){
   if(!online||online.role!=='guest') return;
   var gen=(online.connGen||0)+1; online.connGen=gen;
   var oldPeer=online.peer;
-  var peer=new Peer(null,PEER_OPTS); online.peer=peer; online.connOpen=false; online.connectInFlight=true; online.lastConnectAt=Date.now();
+  var peer=new Peer(null,peerOptsFor(online.reconnectAttempts||0)); online.peer=peer; online.connOpen=false; online.connectInFlight=true; online.lastConnectAt=Date.now();
   if(oldPeer&&oldPeer!==peer){ try{ oldPeer.destroy(); }catch(e){} }
   var welcomed=false, retryScheduled=false;
   function current(){ return online&&online.role==='guest'&&online.connGen===gen; }
@@ -6807,9 +6830,9 @@ function onlineGuestConnect(isReconnect){
     retryScheduled=true;
     if(online.connectTimer) window.clearTimeout(online.connectTimer);
     online.connOpen=false; online.reconnecting=false;
-    if(!online.everConnected&&(online.reconnectAttempts||0)>=6){
+    if(!online.everConnected&&(online.reconnectAttempts||0)>=4){
       online.phase='error';
-      online.messageKey='roomNotFound';
+      online.messageKey='hostUnreachable';
       render(); return;
     }
     online.messageKey='connLostRetry';
@@ -6837,12 +6860,18 @@ function onlineGuestConnect(isReconnect){
     conn.on('open',function(){
       if(!current()) return;
       online.connOpen=true; online.lastHostAt=Date.now();
-      try{ conn.send({type:'join',name:online.name,token:online.guestToken}); }catch(e){}
+      try{ conn.send({type:'join',name:online.name,token:online.guestToken,v:APP_VERSION}); }catch(e){}
       if(oldPeer&&oldPeer!==peer){ try{ oldPeer.destroy(); }catch(e){} }
     });
     conn.on('data',function(msg){
       if(!current()||!msg) return;
       online.lastHostAt=Date.now();
+      if(msg.type==='version-mismatch'||(msg.type==='welcome'&&msg.v!==APP_VERSION)){
+        if(online.connectTimer) window.clearTimeout(online.connectTimer);
+        if(online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+        online.phase='error'; online.messageKey='versionMismatch';
+        online.reconnecting=false; online.connectInFlight=false; render(); return;
+      }
       if(msg.type==='welcome'){
         welcomed=true;
         if(online.connectTimer) window.clearTimeout(online.connectTimer);
@@ -6905,6 +6934,11 @@ function onlineGuestConnect(isReconnect){
   });
   peer.on('error',function(err){
     if(!current()||online.phase==='ended') return;
+    if(err&&err.type==='peer-unavailable'&&!online.everConnected){
+      if(online.connectTimer) window.clearTimeout(online.connectTimer);
+      online.phase='error'; online.messageKey='roomNotFound';
+      online.reconnecting=false; online.connectInFlight=false; render(); return;
+    }
     scheduleRetry();
   });
   peer.on('disconnected',function(){
@@ -6913,15 +6947,6 @@ function onlineGuestConnect(isReconnect){
     if(!current()||online.phase==='ended') return;
     try{ if(peer.reconnect) peer.reconnect(); }catch(e){}
   });
-  if(!isReconnect){
-    window.setTimeout(function(){
-      if(current()&&online.phase==='connecting'&&!online.everConnected){
-        online.phase='error';
-        online.messageKey='roomNotFound';
-        render();
-      }
-    },12000);
-  }
 }
 function onlinePlayersHtml(showPoints){
   var rows=online.players.map(function(p){
