@@ -135,6 +135,7 @@
   .results-card{margin-top:16px;width:100%;padding:16px 20px}
   .results-card h2,.results-card h3{margin:0;font-size:20px}
   .results-empty{margin:8px 0 0;font-size:14px;color:var(--dim)}
+  .results-note{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--dim)}
   .result-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(125,211,252,.18)}
   .result-row:last-child{border-bottom:none}
   .result-avatar{
@@ -414,6 +415,12 @@
   .player-points-big{font-weight:800;color:var(--gold-light);font-size:18px}
   .rank-num{font-weight:800;color:var(--sky-light);min-width:26px}
   .online-room-line{margin:6px 0;text-align:center;color:var(--dim);font-size:13px;font-weight:700}
+  .conn-status{margin:6px auto;padding:6px 14px;width:fit-content;max-width:92%;border-radius:999px;
+    text-align:center;font-size:13px;font-weight:800;border:1px solid rgba(125,211,252,.35)}
+  .conn-ok{color:#86efac;background:rgba(34,197,94,.12)}
+  .conn-away{color:#fcd34d;background:rgba(245,158,11,.14)}
+  .conn-reconnecting{color:#fca5a5;background:rgba(239,68,68,.14)}
+  .conn-reconnect-btn{display:block;margin:8px auto;min-height:52px;padding:12px 22px;font-size:17px}
   .game-screen .players-card{margin:8px auto 0;padding:8px 12px}
   .game-screen .players-card h3{font-size:16px;margin-bottom:2px}
   .game-screen .player-row{padding:4px 2px}
@@ -4095,6 +4102,7 @@ de: {
   lastPlayers: "Letzte Spieler",
   lastPlayersAria: "Letzte Spielerinnen und Spieler",
   noResults: "Noch keine Ergebnisse. Sei die erste Spielerin oder der erste Spieler!",
+  resultsNote: "Der Verlauf wird auf diesem Handy in diesem Browser gespeichert. Safari und die App haben getrennte Speicher.",
   jokerUsed: "Joker benutzt: {n}",
   roomWord: "Raum",
   safeBadge: "Sicher",
@@ -4266,7 +4274,8 @@ de: {
   roomPointsLine: "👥 Raum {code} · {points} Hassanat-Punkte",
   showAnswersNow: "Antworten jetzt zeigen",
   quitRoomBtn: "✕ Raum", leaveRoomAria: "Raum verlassen",
-  langAria: "Sprache wählen"
+  langAria: "Sprache wählen",
+  connOk: "● verbunden", connWaitLong: "Das dauert lange … Tippe auf „Nochmal verbinden“."
 },
 ar: {
   islamQuiz: "مسابقة الإسلام",
@@ -4298,6 +4307,7 @@ ar: {
   lastPlayers: "آخر اللاعبين",
   lastPlayersAria: "آخر اللاعبين واللاعبات",
   noResults: "لا توجد نتائج بعد. كن أول لاعب أو لاعبة!",
+  resultsNote: "يُحفظ السجل على هذا الهاتف في هذا المتصفح. لمتصفح Safari والتطبيق ذاكرة منفصلة.",
   jokerUsed: "وسائل المساعدة المستعملة: {n}",
   roomWord: "الغرفة",
   safeBadge: "آمن",
@@ -4469,7 +4479,8 @@ ar: {
   roomPointsLine: "👥 الغرفة {code} · {points} من نقاط الحسنات",
   showAnswersNow: "إظهار الإجابات الآن",
   quitRoomBtn: "✕ الغرفة", leaveRoomAria: "مغادرة الغرفة",
-  langAria: "اختيار اللغة"
+  langAria: "اختيار اللغة",
+  connOk: "● متصل", connWaitLong: "هذا يستغرق وقتًا طويلًا … اضغط «إعادة الاتصال»."
 },
 tr: {
   islamQuiz: "İslam Bilgi Yarışması",
@@ -4501,6 +4512,7 @@ tr: {
   lastPlayers: "Son Oyuncular",
   lastPlayersAria: "Son oyuncular",
   noResults: "Henüz sonuç yok. İlk oyuncu sen ol!",
+  resultsNote: "Geçmiş bu telefonda bu tarayıcıda saklanır. Safari ve uygulamanın kayıtları ayrıdır.",
   jokerUsed: "Kullanılan joker: {n}",
   roomWord: "Oda",
   safeBadge: "Güvenli",
@@ -4672,7 +4684,8 @@ tr: {
   roomPointsLine: "👥 Oda {code} · {points} hasenat puanı",
   showAnswersNow: "Cevapları şimdi göster",
   quitRoomBtn: "✕ Oda", leaveRoomAria: "Odadan ayrıl",
-  langAria: "Dil seç"
+  langAria: "Dil seç",
+  connOk: "● bağlı", connWaitLong: "Bu uzun sürüyor … «Yeniden bağlan»a dokun."
 },
 en: {
   islamQuiz: "Islam Quiz",
@@ -4704,6 +4717,7 @@ en: {
   lastPlayers: "Recent Players",
   lastPlayersAria: "Recent players",
   noResults: "No results yet. Be the first player!",
+  resultsNote: "History is saved on this phone in this browser. Safari and the app have separate storage.",
   jokerUsed: "Lifelines used: {n}",
   roomWord: "Room",
   safeBadge: "Safe",
@@ -4875,7 +4889,8 @@ en: {
   roomPointsLine: "👥 Room {code} · {points} Hassanat points",
   showAnswersNow: "Show answers now",
   quitRoomBtn: "✕ Room", leaveRoomAria: "Leave room",
-  langAria: "Choose language"
+  langAria: "Choose language",
+  connOk: "● connected", connWaitLong: "This is taking long … Tap “Reconnect”."
 }
 };
 function t(key, vars) {
@@ -5152,9 +5167,79 @@ var state = {
   contactMessage: "",
   pickingContact: false,
   endInfo: null,
-  results: []                /* letzte Spieler in dieser Sitzung */
+  results: [],               /* Spielverlauf, dauerhaft auf dem Gerät gespeichert */
+  runSaved: false            /* dieser Durchlauf schon im Verlauf? */
 };
 var checkTimer = null;
+
+/* ---------------- Spielverlauf dauerhaft speichern ----------------
+   Ergebnisse, Name und Sprache bleiben auf diesem Gerät in diesem
+   Browser gespeichert (localStorage) – auch nach Schließen, Neuladen
+   und neuem Spielstart. Safari und App-Browser sind getrennte Speicher. */
+var RESULTS_KEY = "noor-results-v1";
+var NAME_KEY = "noor-name";
+function cleanResult(r) {
+  if (!r || typeof r !== "object") return null;
+  var name = String(r.playerName || "").trim().slice(0, 30);
+  if (!name) return null;
+  function num(v, max) {
+    v = Math.round(Number(v) || 0);
+    return Math.max(0, Math.min(max, v));
+  }
+  return {
+    playerName: name,
+    hassanatPoints: num(r.hassanatPoints, 100000000),
+    levelReached: num(r.levelReached, 15),
+    roundReached: Math.max(1, num(r.roundReached, 999)),
+    won: !!r.won,
+    jokerCount: num(r.jokerCount, 999),
+    roomCode: String(r.roomCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8),
+    ts: Number(r.ts) > 0 ? Number(r.ts) : 0,
+    date: String(r.date || "").slice(0, 20)
+  };
+}
+function loadResults() {
+  try {
+    var raw = window.localStorage.getItem(RESULTS_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.map(cleanResult).filter(Boolean).slice(0, 50);
+  } catch (e) { return []; }
+}
+function saveResults() {
+  try { window.localStorage.setItem(RESULTS_KEY, JSON.stringify(state.results.slice(0, 50))); }
+  catch (e) { /* ohne Speicher bleibt der Verlauf nur in dieser Sitzung */ }
+}
+function recordResult(entry) {
+  var clean = cleanResult(entry);
+  if (!clean) return;
+  if (!clean.ts) clean.ts = Date.now();
+  state.results.unshift(clean);
+  state.results = state.results.slice(0, 50);
+  saveResults();
+}
+function rememberName(name) {
+  var clean = String(name || "").trim().slice(0, 30);
+  if (!clean) return;
+  try { window.localStorage.setItem(NAME_KEY, clean); } catch (e) { /* egal */ }
+}
+function formatResultDate(r) {
+  if (r.ts) {
+    var locale = LANG === "ar" ? "ar-EG-u-nu-latn" : LANG === "tr" ? "tr-TR" : LANG === "en" ? "en-GB" : "de-DE";
+    try {
+      return new Date(r.ts).toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+    } catch (e) { /* unten Rückfall */ }
+  }
+  return r.date || "";
+}
+state.results = loadResults();
+try {
+  var savedName = window.localStorage.getItem(NAME_KEY);
+  if (savedName) {
+    state.nameInput = String(savedName).slice(0, 30);
+    state.playerName = state.nameInput;
+  }
+} catch (e) { /* ohne Speicher geht es auch */ }
 
 function localizedRunItem(item) {
   if (!item) return item;
@@ -5202,20 +5287,21 @@ function ladderListHtml() {
   return '<ol class="ladder-list" aria-label="' + esc(t("ladderAria")) + '">' + rows + "</ol>";
 }
 function resultsHtml(highlightName) {
+  var note = '<p class="results-note">' + esc(t("resultsNote")) + "</p>";
   if (state.results.length === 0) {
-    return '<p class="results-empty">' + esc(t("noResults")) + "</p>";
+    return '<p class="results-empty">' + esc(t("noResults")) + "</p>" + note;
   }
   var html = "";
-  state.results.slice(0, 8).forEach(function (r) {
+  state.results.slice(0, 10).forEach(function (r) {
     html += '<div class="result-row">' +
-      '<span class="result-avatar font-display">' + esc(r.playerName.slice(0, 1).toUpperCase()) + "</span>" +
+      '<span class="result-avatar font-display" aria-hidden="true">' + esc((r.playerName || "?").slice(0, 1).toUpperCase()) + "</span>" +
       '<span class="result-main"><span class="result-name' + (highlightName && r.playerName === highlightName ? " me" : "") + '">' +
       esc(r.playerName) + (r.won ? " 🏆" : "") + "</span>" +
       '<span class="result-sub">' + esc(t("round")) + " " + r.roundReached + " · " + esc(t("step")) + " " + r.levelReached + " " + esc(t("of15")) + " · " + esc(t("jokerUsed", { n: r.jokerCount || 0 })) +
-      (r.roomCode ? " · " + esc(t("roomWord")) + " " + esc(r.roomCode) : "") + " · " + esc(r.date) + "</span></span>" +
+      (r.roomCode ? " · " + esc(t("roomWord")) + " " + esc(r.roomCode) : "") + " · " + esc(formatResultDate(r)) + "</span></span>" +
       '<span class="result-points font-display">' + fmt(r.hassanatPoints) + "</span></div>";
   });
-  return html;
+  return html + note;
 }
 function jokerLabel(j) {
   return j.key === "fifty" ? "50:50" : j.key === "tipp" ? t("jokerTipp") : j.key === "whatsapp" ? "WhatsApp" : t("jokerCall");
@@ -5699,6 +5785,8 @@ function startGame(name, keepRoom) {
   var clean = String(name || "").trim().slice(0, 30);
   state.playerName = clean;
   state.nameInput = clean;
+  rememberName(clean);
+  state.runSaved = false;
   state.usedQuestions = {};
   state.round = 1;
   state.basePoints = 0;
@@ -5722,16 +5810,19 @@ function finish(info) {
   state.endInfo = info;
   state.overlay = "none";
   clearPhone();
-  state.results.unshift({
-    playerName: state.playerName,
-    hassanatPoints: info.points,
-    levelReached: info.level,
-    roundReached: info.round,
-    won: info.won,
-    jokerCount: state.jokerCount,
-    roomCode: state.roomCode,
-    date: new Date().toLocaleDateString(LANG === "ar" ? "ar-EG-u-nu-latn" : LANG === "tr" ? "tr-TR" : LANG === "en" ? "en-GB" : "de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })
-  });
+  if (!state.runSaved) {
+    state.runSaved = true;
+    recordResult({
+      playerName: state.playerName,
+      hassanatPoints: info.points,
+      levelReached: info.level,
+      roundReached: info.round,
+      won: info.won,
+      jokerCount: state.jokerCount,
+      roomCode: state.roomCode,
+      ts: Date.now()
+    });
+  }
   state.screen = "end";
   render();
 }
@@ -5884,12 +5975,40 @@ document.addEventListener("click", function (event) {
     if (state.overlay !== "none") closeOverlay();
     else if (typeof online !== "undefined" && online) { state.overlay = "leave"; render(); }
     else if (state.screen === "game") { state.overlay = "leave"; render(); }
-    else { state.roomCode = ""; state.copyMessage = ""; state.screen = "start"; render(); }
+    else {
+      if (state.screen === "roundComplete" && !state.runSaved) {
+        state.runSaved = true;
+        recordResult({
+          playerName: state.playerName,
+          hassanatPoints: roundTotalPoints(),
+          levelReached: 15,
+          roundReached: state.round,
+          won: true,
+          jokerCount: state.jokerCount,
+          roomCode: state.roomCode,
+          ts: Date.now()
+        });
+      }
+      state.roomCode = ""; state.copyMessage = ""; state.screen = "start"; render();
+    }
   }
   else if (action === "leave-confirm") {
     if (typeof online !== "undefined" && online) onlineLeave();
     else {
       if (checkTimer) { clearTimeout(checkTimer); checkTimer = null; }
+      if (state.screen === "game" && !state.runSaved && (state.step > 0 || state.basePoints > 0)) {
+        state.runSaved = true;
+        recordResult({
+          playerName: state.playerName,
+          hassanatPoints: totalPoints(),
+          levelReached: state.step,
+          roundReached: state.round,
+          won: state.completedRounds > 0,
+          jokerCount: state.jokerCount,
+          roomCode: "",
+          ts: Date.now()
+        });
+      }
       state.overlay = "none"; clearPhone();
       state.roomCode = ""; state.copyMessage = "";
       state.nameInput = state.playerName;
@@ -5948,6 +6067,7 @@ document.addEventListener("click", function (event) {
     state.nameError = "";
     state.playerName = name.slice(0, 30);
     state.nameInput = state.playerName;
+    rememberName(state.playerName);
     if (action === "room-create") {
       state.roomError = ""; state.copyMessage = "";
       onlineCreateRoom(state.playerName);
@@ -6018,6 +6138,7 @@ document.addEventListener("input", function (event) {
   if (id === "room-code") { state.codeInput = event.target.value.toUpperCase(); }
   if (id === "player-name") {
     state.nameInput = event.target.value;
+    rememberName(event.target.value);
     if (event.target.value.trim() && state.nameError) {
       state.nameError = "";
       var errorEl = document.querySelector(".error");
@@ -6051,6 +6172,46 @@ document.addEventListener("input", function (event) {
 var online = null;
 var ONLINE_GRACE_MS = 10000; /* Schonfrist, wenn eine Verbindung kurz weg ist */
 function onlineActive(){ return !!online; }
+var wakeLockSentinel=null;
+function onlineRequestWakeLock(){
+  /* Bildschirm während des Spiels wach halten (Android schläft sonst ein
+     und friert die Seite ein). Wenn der Browser es nicht erlaubt: egal. */
+  try{
+    if(online&&typeof navigator!=='undefined'&&navigator.wakeLock&&
+       navigator.wakeLock.request&&!wakeLockSentinel){
+      var p=navigator.wakeLock.request('screen');
+      if(p&&p.then) p.then(function(sentinel){
+        wakeLockSentinel=sentinel;
+        if(sentinel&&sentinel.addEventListener)
+          sentinel.addEventListener('release',function(){ wakeLockSentinel=null; });
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+function onlineReleaseWakeLock(){
+  try{ if(wakeLockSentinel&&wakeLockSentinel.release) wakeLockSentinel.release(); }catch(e){}
+  wakeLockSentinel=null;
+}
+function onlineHostAge(){
+  return (online&&online.lastHostAt)?(Date.now()-online.lastHostAt):0;
+}
+function onlineConnState(){
+  if(!online||online.role!=='guest') return 'ok';
+  if(online.reconnecting||!online.connOpen) return 'reconnecting';
+  if(online.everConnected&&onlineHostAge()>6000) return 'away';
+  return 'ok';
+}
+function onlineConnStatusHtml(){
+  /* Sichtbarer Verbindungs-Status beim Gast: nie stilles Endlos-Warten. */
+  if(!online||online.role!=='guest'||online.phase==='ended'||online.phase==='error') return '';
+  var st=onlineConnState();
+  var label=(st==='ok')?t('connOk'):((st==='away')?t('connAway'):t('reconnectingShort'));
+  var html='<p class="conn-status conn-'+st+'" role="status">'+esc(label)+'</p>';
+  if(st!=='ok')
+    html+='<button type="button" class="sky-btn conn-reconnect-btn" data-action="online-reconnect" aria-label="'+
+      esc(t('reconnectBtn'))+'">'+esc(t('reconnectBtn'))+'</button>';
+  return html;
+}
 function myOnlinePlayer(){
   if(!online) return null;
   for(var i=0;i<online.players.length;i++) if(online.players[i].id===online.myId) return online.players[i];
@@ -6296,9 +6457,29 @@ function onlineAdvance(){
     onlineStartRound(online.round+1);
   }
 }
+function recordOnlineResult(){
+  /* Eigenes Online-Ergebnis einmal pro Raum auf diesem Gerät speichern.
+     Lobby/Verbinden ohne Spiel gibt keinen Eintrag. */
+  if(!online||online.historySaved) return;
+  if(online.phase==='lobby'||online.phase==='connecting'||online.phase==='error') return;
+  var me=myOnlinePlayer();
+  if(!me) return;
+  online.historySaved=true;
+  recordResult({
+    playerName: me.name||state.playerName,
+    hassanatPoints: me.points||0,
+    levelReached: me.step||0,
+    roundReached: online.round||1,
+    won: (me.step||0)>=15,
+    jokerCount: online.totalJokers||state.jokerCount||0,
+    roomCode: online.code||state.roomCode||'',
+    ts: Date.now()
+  });
+}
 function onlineEndGame(){
   if(!online||online.role!=='host') return;
   online.phase='ended'; online.messageKey='hostEnded';
+  recordOnlineResult();
   onlineBroadcastTwice();
 }
 function onlineStopTimers(){
@@ -6306,13 +6487,15 @@ function onlineStopTimers(){
   if(online.watchdog) window.clearInterval(online.watchdog);
   if(online.graceTimer) window.clearTimeout(online.graceTimer);
   if(online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
-  online.watchdog=null; online.graceTimer=null; online.reconnectTimer=null;
+  if(online.connectTimer) window.clearTimeout(online.connectTimer);
+  online.watchdog=null; online.graceTimer=null; online.reconnectTimer=null; online.connectTimer=null;
 }
 function onlineLeave(){
   if(online){
+    recordOnlineResult();
     try{ if(online.role==='guest'&&online.hostConn)
       online.hostConn.send({type:'leave',token:online.guestToken||''}); }catch(e){}
-    onlineStopTimers();
+    onlineStopTimers(); onlineReleaseWakeLock();
     try{ if(online.peer) online.peer.destroy(); }catch(e){}
   }
   online=null; state.roomCode=''; state.screen='start'; state.overlay='none'; clearPhone(); render();
@@ -6323,7 +6506,7 @@ function onlineLeave(){
 function onlineGuestWatchdog(){
   if(!online||online.role!=='guest'||online.phase==='ended') return;
   var now=Date.now();
-  if(online.hostConn&&online.connOpen&&now-(online.lastPingAt||0)>4000){
+  if(online.hostConn&&online.connOpen&&now-(online.lastPingAt||0)>3000){
     online.lastPingAt=now;
     try{ online.hostConn.send({type:'ping',token:online.guestToken}); }catch(e){}
   }
@@ -6336,16 +6519,30 @@ function onlineGuestWatchdog(){
     onlineSendToHost({type:'answer',round:pending.round,step:pending.step,index:pending.index,
       answerId:pending.answerId,qid:pending.qid,token:online.guestToken});
   }
-  if(online.phase!=='connecting'&&online.lastHostAt&&now-online.lastHostAt>7000&&online.connOpen){
+  if(online.phase!=='connecting'&&online.lastHostAt&&now-online.lastHostAt>4000&&
+     online.connOpen&&now-(online.lastSyncAt||0)>3000){
+    /* Stand vom Gastgeber holen (Frage/Rangliste/Weiter), falls etwas
+       verpasst wurde, statt im Wartezustand zu hängen. */
+    online.lastSyncAt=now;
     try{ online.hostConn.send({type:'sync',token:online.guestToken}); }catch(e){}
   }
-  if(online.lastHostAt&&now-online.lastHostAt>12000&&!online.reconnecting){
+  var st=onlineConnState();
+  if(st!==online.lastConnState){ online.lastConnState=st; render(); }
+  if(online.everConnected&&online.lastHostAt&&now-online.lastHostAt>8000&&!online.reconnecting){
     onlineReconnect(false);
   }
 }
 function onlineHostWatchdog(){
   if(!online||online.role!=='host') return;
   var now=Date.now(), changed=false;
+  if(now-(online.lastHbAt||0)>4000){
+    /* Lebenszeichen an alle Gäste, damit Android merkt: Host ist da.
+       Kommt keins mehr an, verbindet sich der Gast selbst neu. */
+    online.lastHbAt=now;
+    online.conns.forEach(function(c){
+      try{ c.send({type:'hb',seq:online.seq||0}); }catch(e){}
+    });
+  }
   online.players.forEach(function(p){
     if(p.host||!p.connected) return;
     if(p.lastSeen&&now-p.lastSeen>25000){
@@ -6360,8 +6557,39 @@ function onlineStartWatchdog(){
     if(!online) return;
     if(online.role==='guest') onlineGuestWatchdog();
     else onlineHostWatchdog();
-  },2000);
+  },1000);
 }
+function onlineWakeCheck(){
+  /* Android friert die Seite bei Bildschirm aus / App-Wechsel ein und
+     drosselt Timer. Sobald die Seite wieder da ist: sofort Stand
+     abgleichen und bei Bedarf neu verbinden, nicht erst warten. */
+  if(!online) return;
+  onlineRequestWakeLock();
+  if(online.role==='host'){ onlineBroadcast(); return; }
+  if(online.phase==='ended'||online.phase==='error') return;
+  var age=onlineHostAge();
+  if(online.everConnected&&(!online.connOpen||age>8000)){
+    if(!online.reconnecting) onlineReconnect(false);
+    return;
+  }
+  if(online.hostConn&&online.connOpen){
+    try{
+      online.hostConn.send({type:'ping',token:online.guestToken});
+      online.hostConn.send({type:'sync',token:online.guestToken});
+    }catch(e){}
+  }
+}
+try{
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden) onlineWakeCheck();
+  });
+  document.addEventListener('resume',function(){ onlineWakeCheck(); });
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('focus',function(){ onlineWakeCheck(); });
+    window.addEventListener('pageshow',function(){ onlineWakeCheck(); });
+    window.addEventListener('online',function(){ onlineWakeCheck(); });
+  }
+}catch(e){}
 function onlineReconnect(manual){
   if(!online||online.role!=='guest'||online.phase==='ended') return;
   if(online.reconnecting&&!manual) return;
@@ -6381,9 +6609,9 @@ function onlineCreateRoom(name){
     players:[{id:'host',name:name,host:true,connected:true,points:0,basePoints:0,step:0,
       out:false,wasOut:false,missed:false,left:false,jokers:0,answered:false,
       answerIndex:null,answerId:null,answerText:null,lastCorrect:null,conn:null,lastSeen:Date.now(),disconnectedAt:null}],
-    conns:[],run:[],question:null,reveal:null,usedQuestions:{},messageKey:'',peer:null,hostConn:null,connecting:true};
+    conns:[],run:[],question:null,reveal:null,usedQuestions:{},messageKey:'',peer:null,hostConn:null,connecting:true,historySaved:false,totalJokers:0};
   state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
-  onlineStartWatchdog();
+  onlineStartWatchdog(); onlineRequestWakeLock();
   var peer=new Peer(peerIdForCode(code)); online.peer=peer;
   peer.on('open',function(){ if(online){online.connecting=false; render();} });
   peer.on('connection',function(conn){
@@ -6449,9 +6677,9 @@ function onlineJoinRoom(name,code){
     phase:'connecting',round:1,step:0,seq:0,session:'',lastSeq:-1,players:[],conns:[],run:[],
     question:null,reveal:null,usedQuestions:{},messageKey:'',peer:null,hostConn:null,
     connecting:true,connOpen:false,connGen:0,lastHostAt:0,lastPingAt:0,
-    pendingAnswer:null,reconnecting:false,reconnectAttempts:0,everConnected:false};
+    pendingAnswer:null,reconnecting:false,reconnectAttempts:0,everConnected:false,historySaved:false,totalJokers:0};
   state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
-  onlineStartWatchdog();
+  onlineStartWatchdog(); onlineRequestWakeLock();
   onlineGuestConnect(false);
 }
 function onlineGuestConnect(isReconnect){
@@ -6459,9 +6687,12 @@ function onlineGuestConnect(isReconnect){
   var gen=(online.connGen||0)+1; online.connGen=gen;
   var oldPeer=online.peer;
   var peer=new Peer(); online.peer=peer; online.connOpen=false;
+  var welcomed=false, retryScheduled=false;
   function current(){ return online&&online.role==='guest'&&online.connGen===gen; }
   function scheduleRetry(){
-    if(!current()||online.phase==='ended') return;
+    if(!current()||online.phase==='ended'||retryScheduled) return;
+    retryScheduled=true;
+    if(online.connectTimer) window.clearTimeout(online.connectTimer);
     online.connOpen=false; online.reconnecting=false;
     if(!online.everConnected&&(online.reconnectAttempts||0)>=6){
       online.phase='error';
@@ -6475,6 +6706,12 @@ function onlineGuestConnect(isReconnect){
       if(online&&online.role==='guest'&&online.phase!=='ended') onlineReconnect(false);
     },2500);
   }
+  /* Versuch darf nie endlos hängen: Kommt in 8 s kein Willkommen/Stand
+     vom Gastgeber (Android/Broker still weg), neu versuchen. */
+  if(online.connectTimer) window.clearTimeout(online.connectTimer);
+  online.connectTimer=window.setTimeout(function(){
+    if(current()&&!welcomed&&online.phase!=='ended') scheduleRetry();
+  },8000);
   peer.on('open',function(){
     if(!current()) return;
     var conn=peer.connect(peerIdForCode(online.code),{reliable:true});
@@ -6489,7 +6726,9 @@ function onlineGuestConnect(isReconnect){
       if(!current()||!msg) return;
       online.lastHostAt=Date.now();
       if(msg.type==='welcome'){
-        online.myId=msg.id; online.everConnected=true;
+        welcomed=true;
+        if(online.connectTimer) window.clearTimeout(online.connectTimer);
+        online.myId=msg.id; online.everConnected=true; online.lastConnState='ok';
         online.reconnecting=false; online.reconnectAttempts=0; online.connecting=false;
         if(online.messageKey&&online.phase!=='error') online.messageKey='';
         /* Antwort, die unterwegs verloren ging, gleich noch einmal senden. */
@@ -6505,13 +6744,19 @@ function onlineGuestConnect(isReconnect){
         if(online.pendingAnswer&&msg.step===online.pendingAnswer.step&&msg.round===online.pendingAnswer.round){
           online.pendingAnswer.acked=true;
         }
-      }else if(msg.type==='pong'){
-        /* Verbindung lebt. */
+      }else if(msg.type==='pong'||msg.type==='hb'){
+        /* Lebenszeichen vom Gastgeber: Verbindung lebt. */
+        if(online.lastConnState&&online.lastConnState!=='ok'){
+          online.lastConnState='ok'; render();
+        }
       }else if(msg.type==='state'){
         if(msg.session&&online.session&&msg.session===online.session&&
            typeof msg.seq==='number'&&msg.seq<online.lastSeq) return; /* alter Stand */
         if(msg.session&&msg.session!==online.session){ online.session=msg.session; online.lastSeq=-1; }
         if(typeof msg.seq==='number') online.lastSeq=msg.seq;
+        welcomed=true;
+        if(online.connectTimer) window.clearTimeout(online.connectTimer);
+        online.lastConnState='ok';
         var prevStep=online.step, prevPhase=online.phase, prevRound=online.round;
         online.phase=msg.phase; online.round=msg.round; online.step=msg.step;
         online.players=msg.players||[]; online.question=msg.question; online.reveal=msg.reveal;
@@ -6533,6 +6778,7 @@ function onlineGuestConnect(isReconnect){
         if(msg.phase==='leaderboard'||msg.phase==='roundEnd'||msg.phase==='ended'){
           online.pendingAnswer=null;
         }
+        if(msg.phase==='ended') recordOnlineResult();
         state.screen='lobby'; render();
       }
     });
@@ -6541,7 +6787,13 @@ function onlineGuestConnect(isReconnect){
   });
   peer.on('error',function(err){
     if(!current()||online.phase==='ended') return;
-    if(err&&err.type==='peer-unavailable'){ scheduleRetry(); }
+    scheduleRetry();
+  });
+  peer.on('disconnected',function(){
+    /* Verbindung zum PeerJS-Broker weg (Android schläft gern ein):
+       Broker neu verbinden, Watchdog verbindet sonst zum Host neu. */
+    if(!current()||online.phase==='ended') return;
+    try{ if(peer.reconnect) peer.reconnect(); }catch(e){}
   });
   if(!isReconnect){
     window.setTimeout(function(){
@@ -6605,7 +6857,8 @@ function onlineLobbyHtml(){
     body=onlineLeaderboardHtml();
   }
   return '<main class="page">'+navBarHtml()+smallTitleHtml()+
-    '<h2 class="font-display sky-text big-heading">'+esc(t('onlineRoomTitle'))+'</h2>'+body+
+    '<h2 class="font-display sky-text big-heading">'+esc(t('onlineRoomTitle'))+'</h2>'+
+    onlineConnStatusHtml()+body+
     (online.messageKey&&online.phase==='lobby'?'<p class="room-error" role="alert">'+esc(t(online.messageKey))+'</p>':'')+
     '<button type="button" class="ghost-btn secondary-btn" data-action="online-leave" aria-label="'+esc(t('leaveRoomAria'))+'">'+esc(t('leaveRoomBtn'))+'</button>'+
     mosqueSvg()+'</main>';
@@ -6635,10 +6888,8 @@ function onlineLeaderboardHtml(){
       '<button type="button" class="ghost-btn secondary-btn" data-action="online-end" aria-label="'+esc(t('endGameBtn'))+'">'+esc(t('endGameBtn'))+'</button>';
   }else{
     html+='<p class="big-text">'+esc(t('waitHostNext'))+'</p>';
-    if(online.reconnecting||!online.connOpen){
-      html+='<p class="big-text">'+esc(t('reconnectingShort'))+'</p>'+
-        '<button type="button" class="ghost-btn secondary-btn" data-action="online-reconnect" aria-label="'+esc(t('reconnectBtn'))+'">'+esc(t('reconnectBtn'))+'</button>';
-    }
+    if(onlineConnState()!=='ok')
+      html+='<p class="big-text">'+esc(t('connWaitLong'))+'</p>';
   }
   return html;
 }
@@ -6657,8 +6908,9 @@ function onlineQuestionHtml(){
   }).join('');
   var footer;
   var reconnectBtn='<button type="button" class="ghost-btn secondary-btn" data-action="online-reconnect" aria-label="'+esc(t('reconnectBtn'))+'">'+esc(t('reconnectBtn'))+'</button>';
-  if(online.role==='guest'&&(online.reconnecting||!online.connOpen)){
-    footer='<p class="footer-note">'+esc(answered?t('connAwayResend'):t('connAwayPlain'))+'</p>'+reconnectBtn;
+  if(online.role==='guest'&&onlineConnState()!=='ok'){
+    footer='<p class="footer-note">'+esc(answered?t('connAwayResend'):t('connAwayPlain'))+
+      ' '+esc(t('connWaitLong'))+'</p>';
   }else if(online.role==='guest'&&online.pendingAnswer&&!online.pendingAnswer.acked&&online.pendingAnswer.warned){
     footer='<p class="footer-note">'+esc(t('answerUnconfirmed'))+'</p>'+reconnectBtn;
   }else if(out) footer='<p class="footer-note">'+esc(t('outWatching'))+'</p>';
@@ -6676,6 +6928,7 @@ function onlineQuestionHtml(){
     '<button type="button" class="quit-btn" data-action="online-leave" aria-label="'+esc(t('leaveRoomAria'))+'">'+esc(t('quitRoomBtn'))+'</button></div>'+
     '<div class="game-jokers" aria-label="'+esc(t('jokersAria'))+'">'+jokerButtonsHtml(!answered&&!out)+'</div>'+
     '<p class="online-room-line">'+esc(t('roomPointsLine',{code:online.code,points:fmt(me?me.points:0)}))+'</p>'+
+    onlineConnStatusHtml()+
     '<section class="question-card sky-frame" aria-label="'+esc(t('questionAria'))+'">'+
     '<p class="question-kicker">'+esc(q.category)+' · '+esc(t('round'))+' '+online.round+' · '+esc(t('question'))+' '+(online.step+1)+' · '+esc(tierLabel(q.tier))+'</p>'+
     '<h2 class="question-text font-display">'+esc(q.question)+'</h2></section>'+
@@ -6692,6 +6945,7 @@ function onlineCurrentForJoker(){
 }
 function onlineUseJoker(){
   state.jokerCount+=1;
+  if(online) online.totalJokers=(online.totalJokers||0)+1;
   onlineSendToHost({type:'joker',count:state.jokerCount,token:online?online.guestToken||'':''});
 }
 
