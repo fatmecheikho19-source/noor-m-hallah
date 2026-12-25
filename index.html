@@ -4275,7 +4275,8 @@ de: {
   showAnswersNow: "Antworten jetzt zeigen",
   quitRoomBtn: "✕ Raum", leaveRoomAria: "Raum verlassen",
   langAria: "Sprache wählen",
-  connOk: "● verbunden", connWaitLong: "Das dauert lange … Tippe auf „Nochmal verbinden“."
+  connOk: "● verbunden", connWaitLong: "Das dauert lange … Tippe auf „Nochmal verbinden“.",
+ tabOther: "Das Spiel ist in einem anderen Tab offen. Bitte andere Tabs schließen.", tabTakeover: "Hier weiter spielen", tabOtherNote: "Nur ein Tab kann im Raum spielen, sonst kämpfen die Tabs um die Verbindung.",
 },
 ar: {
   islamQuiz: "مسابقة الإسلام",
@@ -4480,7 +4481,8 @@ ar: {
   showAnswersNow: "إظهار الإجابات الآن",
   quitRoomBtn: "✕ الغرفة", leaveRoomAria: "مغادرة الغرفة",
   langAria: "اختيار اللغة",
-  connOk: "● متصل", connWaitLong: "هذا يستغرق وقتًا طويلًا … اضغط «إعادة الاتصال»."
+  connOk: "● متصل", connWaitLong: "هذا يستغرق وقتًا طويلًا … اضغط «إعادة الاتصال».",
+ tabOther: "اللعبة مفتوحة في علامة تبويب أخرى. يُرجى إغلاق علامات التبويب الأخرى.", tabTakeover: "المتابعة هنا", tabOtherNote: "علامة تبويب واحدة فقط يمكنها اللعب في الغرفة، وإلا تتنازع علامات التبويب على الاتصال.",
 },
 tr: {
   islamQuiz: "İslam Bilgi Yarışması",
@@ -4685,7 +4687,8 @@ tr: {
   showAnswersNow: "Cevapları şimdi göster",
   quitRoomBtn: "✕ Oda", leaveRoomAria: "Odadan ayrıl",
   langAria: "Dil seç",
-  connOk: "● bağlı", connWaitLong: "Bu uzun sürüyor … «Yeniden bağlan»a dokun."
+  connOk: "● bağlı", connWaitLong: "Bu uzun sürüyor … «Yeniden bağlan»a dokun.",
+ tabOther: "Oyun başka bir sekmede açık. Lütfen diğer sekmeleri kapat.", tabTakeover: "Burada devam et", tabOtherNote: "Odada yalnızca bir sekme oynayabilir, yoksa sekmeler bağlantı için yarışır.",
 },
 en: {
   islamQuiz: "Islam Quiz",
@@ -4890,7 +4893,8 @@ en: {
   showAnswersNow: "Show answers now",
   quitRoomBtn: "✕ Room", leaveRoomAria: "Leave room",
   langAria: "Choose language",
-  connOk: "● connected", connWaitLong: "This is taking long … Tap “Reconnect”."
+  connOk: "● connected", connWaitLong: "This is taking long … Tap “Reconnect”.",
+ tabOther: "The game is open in another tab. Please close the other tabs.", tabTakeover: "Continue playing here", tabOtherNote: "Only one tab can play in the room, otherwise the tabs fight over the connection.",
 }
 };
 function t(key, vars) {
@@ -5746,6 +5750,7 @@ function overlayHtml() {
 function render() {
   applyLang();
   var app = document.getElementById("app");
+  if (state.tabBlocked) { app.innerHTML = tabBlockedHtml(); document.getElementById("overlay-root").innerHTML = ""; return; }
   if (state.screen === "lobby") app.innerHTML = (typeof online!=="undefined"&&online)?onlineLobbyHtml():lobbyHtml();
   else if (state.screen === "game") app.innerHTML = gameHtml();
   else if (state.screen === "roundComplete") app.innerHTML = roundCompleteHtml();
@@ -6093,10 +6098,11 @@ document.addEventListener("click", function (event) {
   else if (action === "online-force") onlineMaybeReveal(true);
   else if (action === "online-leave") onlineLeave();
   else if (action === "online-reconnect") onlineReconnect(true);
+  else if (action === "tab-takeover") tabTakeover();
   else if (action === "online-answer") {
     var idx = parseInt(target.getAttribute("data-index"),10);
     var me = myOnlinePlayer();
-    if (online && me && !me.answered && !me.out && online.question) {
+    if (online && me && !me.answered && !(me.out && me.outByAnswer) && online.question) {
       state.selected = idx;
       /* Antwort-Text mitschicken: Gewertet wird exakt die getippte Antwort,
          nicht nur eine Zahl, die bei anderer Reihenfolge falsch wäre. */
@@ -6170,7 +6176,7 @@ document.addEventListener("input", function (event) {
    Kein eigener Server, kein Konto. Namen werden immer escaped,
    Telefonnummern werden nie an andere Spieler gesendet. */
 var online = null;
-var ONLINE_GRACE_MS = 10000; /* Schonfrist, wenn eine Verbindung kurz weg ist */
+var ONLINE_GRACE_MS = 20000; /* Schonfrist, wenn eine Verbindung kurz weg ist */
 function onlineActive(){ return !!online; }
 var wakeLockSentinel=null;
 function onlineRequestWakeLock(){
@@ -6198,7 +6204,7 @@ function onlineHostAge(){
 function onlineConnState(){
   if(!online||online.role!=='guest') return 'ok';
   if(online.reconnecting||!online.connOpen) return 'reconnecting';
-  if(online.everConnected&&onlineHostAge()>6000) return 'away';
+  if(online.everConnected&&onlineHostAge()>15000) return 'away';
   return 'ok';
 }
 function onlineConnStatusHtml(){
@@ -6219,10 +6225,10 @@ function myOnlinePlayer(){
 }
 function onlineGuestToken(){
   var token='';
-  try{ token=window.sessionStorage.getItem('noor-guest-token')||''; }catch(e){}
+  try{ token=window.localStorage.getItem('noor-guest-token')||''; }catch(e){}
   if(!token){
     token='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-    try{ window.sessionStorage.setItem('noor-guest-token',token); }catch(e){}
+    try{ window.localStorage.setItem('noor-guest-token',token); }catch(e){}
   }
   return token;
 }
@@ -6232,7 +6238,7 @@ function onlineSnapshot(forId){
   return {type:'state', session:online.session||'', seq:online.seq||0,
     code:online.code, phase:online.phase, round:online.round, step:online.step,
     players:online.players.map(function(p){return {id:p.id,name:p.name,host:p.host,connected:p.connected,
-      points:p.points,step:p.step,out:p.out,jokers:p.jokers,answered:p.answered,
+      points:p.points,step:p.step,out:p.out,outByAnswer:!!p.outByAnswer,jokers:p.jokers,answered:p.answered,
       lastCorrect:p.lastCorrect,missed:!!p.missed};}),
     /* Nur der eigene Antwort-Stand geht an den jeweiligen Spieler,
        damit nach Wiederverbinden die eigene Markierung wieder da ist. */
@@ -6308,7 +6314,7 @@ function onlineLocalizedQuestion(){
 function onlineStartRound(round){
   online.round=round; online.step=0; online.phase='question'; online.reveal=null; online.messageKey='';
   online.run=onlinePickQuestions(round);
-  online.players.forEach(function(p){p.out=false;p.wasOut=false;p.missed=false;p.left=false;
+  online.players.forEach(function(p){p.out=false;p.outByAnswer=false;p.wasOut=false;p.missed=false;p.left=false;
     p.step=0;p.answered=false;p.answerIndex=null;p.answerId=null;p.answerText=null;p.lastCorrect=null;p.jokers=0;
     p.basePoints=p.points;});
   online.question=onlinePublicQuestion();
@@ -6332,10 +6338,10 @@ function onlineEvaluate(p,q){
       ? (p.answerText===q.correctText)
       : (p.answerIndex===q.correctIndex);
   if(correct){
-    p.lastCorrect=true; p.out=false; p.missed=false; p.step=online.step+1;
+    p.lastCorrect=true; p.out=false; p.outByAnswer=false; p.missed=false; p.step=online.step+1;
     p.points=p.basePoints+LADDER[online.step];
   }else{
-    p.lastCorrect=false; p.out=true; p.missed=false;
+    p.lastCorrect=false; p.out=true; p.outByAnswer=true; p.missed=false;
     p.points=p.basePoints+safetyPoints(online.step);
   }
 }
@@ -6366,7 +6372,7 @@ function onlineMaybeReveal(force){
     if(p.connected&&force){
       /* Gastgeber hat „Antworten jetzt zeigen“ getippt, Spieler war da,
          hat aber nicht geantwortet: wie falsche Antwort. */
-      p.lastCorrect=false; p.out=true; p.missed=false;
+      p.lastCorrect=false; p.out=true; p.outByAnswer=true; p.missed=false;
       p.points=p.basePoints+safetyPoints(online.step);
     }else{
       /* Keine Antwort wegen Verbindungsabbruch: NICHT als falsch werten.
@@ -6375,7 +6381,7 @@ function onlineMaybeReveal(force){
          „Weiter“ an, wird sie nachträglich gewertet. */
       p.lastCorrect=null; p.missed=true;
       var longGone=p.left||(p.disconnectedAt&&(now-p.disconnectedAt)>60000);
-      p.out=!!longGone;
+      p.out=!!longGone; if(!longGone) p.outByAnswer=false;
     }
   });
   online.reveal={qid:q.qid,optionIdx:q.optionIdx,correctIndex:q.correctIndex,correctOrig:q.correctOrig};
@@ -6451,7 +6457,7 @@ function onlineAdvance(){
   if(online.phase==='leaderboard'){
     online.step+=1; online.phase='question'; online.reveal=null;
     online.players.forEach(function(p){p.answered=false;p.answerIndex=null;p.answerId=null;p.answerText=null;
-      p.lastCorrect=null;p.missed=false;p.wasOut=p.out;});
+      p.lastCorrect=null;p.missed=false;p.wasOut=!!(p.out&&p.outByAnswer); if(!p.wasOut)p.out=false;});
     online.question=onlinePublicQuestion(); resetOnlineLocal(true); onlineBroadcastTwice();
   }else if(online.phase==='roundEnd'){
     onlineStartRound(online.round+1);
@@ -6498,7 +6504,10 @@ function onlineLeave(){
     onlineStopTimers(); onlineReleaseWakeLock();
     try{ if(online.peer) online.peer.destroy(); }catch(e){}
   }
-  online=null; state.roomCode=''; state.screen='start'; state.overlay='none'; clearPhone(); render();
+  online=null; state.roomCode=''; state.screen='start'; state.overlay='none'; clearPhone();
+  state.tabBlocked=false; pendingTabAction=null;
+  try{ var o=tabOwner(); if(o&&o.id===TAB_ID) window.localStorage.removeItem('noor-tab-owner'); }catch(e){}
+  render();
 }
 /* Gast: regelmäßig prüfen, ob der Gastgeber noch antwortet.
    Antwort ohne Bestätigung erneut senden, Stand abfragen und
@@ -6519,7 +6528,7 @@ function onlineGuestWatchdog(){
     onlineSendToHost({type:'answer',round:pending.round,step:pending.step,index:pending.index,
       answerId:pending.answerId,qid:pending.qid,token:online.guestToken});
   }
-  if(online.phase!=='connecting'&&online.lastHostAt&&now-online.lastHostAt>4000&&
+  if(online.phase!=='connecting'&&online.lastHostAt&&now-online.lastHostAt>6000&&
      online.connOpen&&now-(online.lastSyncAt||0)>3000){
     /* Stand vom Gastgeber holen (Frage/Rangliste/Weiter), falls etwas
        verpasst wurde, statt im Wartezustand zu hängen. */
@@ -6528,7 +6537,7 @@ function onlineGuestWatchdog(){
   }
   var st=onlineConnState();
   if(st!==online.lastConnState){ online.lastConnState=st; render(); }
-  if(online.everConnected&&online.lastHostAt&&now-online.lastHostAt>8000&&!online.reconnecting){
+  if(online.everConnected&&online.lastHostAt&&now-online.lastHostAt>20000&&!online.reconnecting){
     onlineReconnect(false);
   }
 }
@@ -6545,7 +6554,7 @@ function onlineHostWatchdog(){
   }
   online.players.forEach(function(p){
     if(p.host||!p.connected) return;
-    if(p.lastSeen&&now-p.lastSeen>25000){
+    if(p.lastSeen&&now-p.lastSeen>45000){
       p.connected=false; p.disconnectedAt=now; changed=true;
     }
   });
@@ -6568,7 +6577,7 @@ function onlineWakeCheck(){
   if(online.role==='host'){ onlineBroadcast(); return; }
   if(online.phase==='ended'||online.phase==='error') return;
   var age=onlineHostAge();
-  if(online.everConnected&&(!online.connOpen||age>8000)){
+  if(online.everConnected&&(!online.connOpen||age>20000)){
     if(!online.reconnecting) onlineReconnect(false);
     return;
   }
@@ -6592,7 +6601,9 @@ try{
 }catch(e){}
 function onlineReconnect(manual){
   if(!online||online.role!=='guest'||online.phase==='ended') return;
+  if(state.tabBlocked) return;
   if(online.reconnecting&&!manual) return;
+  if(online.connectInFlight&&Date.now()-(online.lastConnectAt||0)<4000) return;
   if(manual) online.reconnectAttempts=0;
   online.reconnecting=true;
   online.reconnectAttempts=(online.reconnectAttempts||0)+1;
@@ -6601,9 +6612,102 @@ function onlineReconnect(manual){
   onlineGuestConnect(true);
 }
 function peerIdForCode(code){ return 'noor-mhallah-'+code.toLowerCase(); }
-function onlineCreateRoom(name){
+var PEER_OPTS={config:{iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443',
+         'turn:openrelay.metered.ca:443?transport=tcp'],
+   username:'openrelayproject',credential:'openrelayproject'}
+]}};
+
+/* ---- Nur ein Tab im Raum ----
+   Mehrere offene Tabs kämpfen sonst um dieselbe Spieler-Identität:
+   Jeder Neuverbind-Versuch wirft den anderen Tab raus (Schleife).
+   Darum: Herzschlag-Sperre in localStorage + BroadcastChannel.
+   Wer später in einen Raum will, sieht eine klare Warnung und kann
+   mit „Hier weiter spielen“ sauber übernehmen. */
+var TAB_ID='tab-'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+var tabChannel=null, tabHeartbeat=null, pendingTabAction=null;
+function tabOwner(){
+  try{ var raw=window.localStorage.getItem('noor-tab-owner');
+    return raw?JSON.parse(raw):null; }catch(e){ return null; }
+}
+function tabHeldByOther(){
+  var o=tabOwner();
+  return !!(o&&o.id&&o.id!==TAB_ID&&(Date.now()-(o.ts||0))<3500);
+}
+function claimTabLock(){
+  try{ window.localStorage.setItem('noor-tab-owner',
+    JSON.stringify({id:TAB_ID,ts:Date.now()})); }catch(e){}
+  try{ if(tabChannel) tabChannel.postMessage({type:'claim',id:TAB_ID}); }catch(e){}
+  startTabHeartbeat();
+}
+function startTabHeartbeat(){
+  if(tabHeartbeat) return;
+  tabHeartbeat=window.setInterval(function(){
+    if(state.tabBlocked) return;
+    if(online){
+      var o=tabOwner();
+      if(o&&o.id&&o.id!==TAB_ID&&(Date.now()-(o.ts||0))<3500){
+        becomeTabBlocked(); return;
+      }
+      try{ window.localStorage.setItem('noor-tab-owner',
+        JSON.stringify({id:TAB_ID,ts:Date.now()})); }catch(e){}
+    }
+  },1000);
+}
+function becomeTabBlocked(){
+  if(state.tabBlocked) return;
+  /* Verbindung sauber stoppen, damit dieser Tab nicht weiter kämpft. */
+  if(online){
+    pendingTabAction={role:online.role,name:online.name||state.playerName,code:online.code};
+    onlineStopTimers(); onlineReleaseWakeLock();
+    try{ if(online.peer) online.peer.destroy(); }catch(e){}
+    online=null;
+  }
+  state.tabBlocked=true; render();
+}
+function tabBlockedHtml(){
+  return '<main class="page">'+navBarHtml()+smallTitleHtml()+
+    '<h2 class="font-display sky-text big-heading">'+esc(t('onlineRoomTitle'))+'</h2>'+
+    '<p class="big-text">'+esc(t('tabOther'))+'</p>'+
+    '<p class="footer-note">'+esc(t('tabOtherNote'))+'</p>'+
+    '<button type="button" class="sky-btn next-round-btn" data-action="tab-takeover" aria-label="'+
+      esc(t('tabTakeover'))+'">'+esc(t('tabTakeover'))+'</button>'+
+    mosqueSvg()+'</main>';
+}
+function tabTakeover(){
+  state.tabBlocked=false;
+  claimTabLock();
+  var act=pendingTabAction; pendingTabAction=null;
+  if(act&&act.role==='host'){ onlineCreateRoom(act.name,act.code); }
+  else if(act&&act.code){ onlineJoinRoom(act.name||state.playerName,act.code); }
+  else { state.screen='start'; render(); }
+}
+try{
+  if(typeof BroadcastChannel!=='undefined'){
+    tabChannel=new BroadcastChannel('noor-tab-lock');
+    tabChannel.onmessage=function(ev){
+      var m=ev&&ev.data;
+      if(m&&m.type==='claim'&&m.id&&m.id!==TAB_ID&&online&&!state.tabBlocked){
+        /* Ein anderer Tab hat bewusst übernommen: hier stoppen. */
+        becomeTabBlocked();
+      }
+    };
+  }
+}catch(e){}
+function tabGuard(action){
+  /* true = darf weiter; false = Warnung zeigen statt zu kämpfen. */
+  if(tabHeldByOther()){
+    pendingTabAction=action; state.tabBlocked=true; render(); return false;
+  }
+  claimTabLock(); return true;
+}
+
+function onlineCreateRoom(name,keepCode){
   if(typeof Peer==='undefined'){ state.roomError='onlineNoConn'; render(); return; }
-  var code=makeRoomCode();
+  var code=keepCode||makeRoomCode();
+  if(!tabGuard({role:'host',name:name,code:code})) return;
   online={role:'host',code:code,myId:'host',phase:'lobby',round:1,step:0,seq:0,
     session:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
     players:[{id:'host',name:name,host:true,connected:true,points:0,basePoints:0,step:0,
@@ -6612,7 +6716,7 @@ function onlineCreateRoom(name){
     conns:[],run:[],question:null,reveal:null,usedQuestions:{},messageKey:'',peer:null,hostConn:null,connecting:true,historySaved:false,totalJokers:0};
   state.roomCode=code; state.codeInput=code; state.screen='lobby'; state.roomError=''; render();
   onlineStartWatchdog(); onlineRequestWakeLock();
-  var peer=new Peer(peerIdForCode(code)); online.peer=peer;
+  var peer=new Peer(peerIdForCode(code),PEER_OPTS); online.peer=peer;
   peer.on('open',function(){ if(online){online.connecting=false; render();} });
   peer.on('connection',function(conn){
     conn.on('data',function(msg){
@@ -6622,10 +6726,12 @@ function onlineCreateRoom(name){
         var id=(typeof msg.token==='string'&&msg.token)?msg.token:conn.peer;
         var existing=null;
         online.players.forEach(function(p){ if(p.id===id) existing=p; });
+        if(!existing) online.players.forEach(function(p){
+          if(!p.host&&p.name.toLowerCase()===nm.toLowerCase()) existing=p; });
+        if(existing) id=existing.id;
         if(!existing){
-          var midGame=online.phase!=='lobby';
           existing={id:id,name:nm,host:false,connected:true,points:0,basePoints:0,step:0,
-            out:midGame,wasOut:midGame,missed:false,left:false,jokers:0,answered:false,
+            out:false,outByAnswer:false,wasOut:false,missed:false,left:false,jokers:0,answered:false,
             answerIndex:null,answerId:null,answerText:null,lastCorrect:null,conn:conn,
             lastSeen:Date.now(),disconnectedAt:null};
           online.players.push(existing);
@@ -6634,6 +6740,7 @@ function onlineCreateRoom(name){
              Stand bleiben, nur die Verbindung wird ersetzt. */
           existing.connected=true; existing.name=nm; existing.conn=conn;
           existing.left=false; existing.disconnectedAt=null; existing.lastSeen=Date.now();
+          if(!existing.outByAnswer){ existing.out=false; existing.wasOut=false; }
         }
         if(online.conns.indexOf(conn)===-1) online.conns.push(conn);
         try{ conn.send({type:'welcome',id:id}); }catch(e){}
@@ -6666,13 +6773,18 @@ function onlineCreateRoom(name){
   });
   peer.on('error',function(err){
     if(!online) return;
-    if(err&&err.type==='unavailable-id'){ onlineStopTimers(); onlineCreateRoom(name); return; }
+    if(err&&err.type==='unavailable-id'){ onlineStopTimers();
+      if(keepCode&&!online.codeRetried){ var rc=online; window.setTimeout(function(){
+        onlineCreateRoom(name,keepCode); if(online) online.codeRetried=true; },2000); }
+      else onlineCreateRoom(name);
+      return; }
     online.messageKey='peerHard';
     render();
   });
 }
 function onlineJoinRoom(name,code){
   if(typeof Peer==='undefined'){ state.roomError='onlineNoConn'; render(); return; }
+  if(!tabGuard({role:'guest',name:name,code:code})) return;
   online={role:'guest',code:code,name:name,guestToken:onlineGuestToken(),myId:'',
     phase:'connecting',round:1,step:0,seq:0,session:'',lastSeq:-1,players:[],conns:[],run:[],
     question:null,reveal:null,usedQuestions:{},messageKey:'',peer:null,hostConn:null,
@@ -6686,7 +6798,8 @@ function onlineGuestConnect(isReconnect){
   if(!online||online.role!=='guest') return;
   var gen=(online.connGen||0)+1; online.connGen=gen;
   var oldPeer=online.peer;
-  var peer=new Peer(); online.peer=peer; online.connOpen=false;
+  var peer=new Peer(null,PEER_OPTS); online.peer=peer; online.connOpen=false; online.connectInFlight=true; online.lastConnectAt=Date.now();
+  if(oldPeer&&oldPeer!==peer){ try{ oldPeer.destroy(); }catch(e){} }
   var welcomed=false, retryScheduled=false;
   function current(){ return online&&online.role==='guest'&&online.connGen===gen; }
   function scheduleRetry(){
@@ -6700,18 +6813,23 @@ function onlineGuestConnect(isReconnect){
       render(); return;
     }
     online.messageKey='connLostRetry';
+    online.reconnecting=true; online.connectInFlight=false;
+    online.reconnectAttempts=(online.reconnectAttempts||0)+1;
     render();
     if(online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+    var delay=Math.min(2000*Math.pow(2,Math.min(online.reconnectAttempts-1,4)),20000)+Math.random()*500;
     online.reconnectTimer=window.setTimeout(function(){
-      if(online&&online.role==='guest'&&online.phase!=='ended') onlineReconnect(false);
-    },2500);
+      if(online&&online.role==='guest'&&online.phase!=='ended'&&!state.tabBlocked){
+        online.reconnecting=true; onlineGuestConnect(true);
+      }
+    },delay);
   }
   /* Versuch darf nie endlos hängen: Kommt in 8 s kein Willkommen/Stand
      vom Gastgeber (Android/Broker still weg), neu versuchen. */
   if(online.connectTimer) window.clearTimeout(online.connectTimer);
   online.connectTimer=window.setTimeout(function(){
     if(current()&&!welcomed&&online.phase!=='ended') scheduleRetry();
-  },8000);
+  },15000);
   peer.on('open',function(){
     if(!current()) return;
     var conn=peer.connect(peerIdForCode(online.code),{reliable:true});
@@ -6729,7 +6847,7 @@ function onlineGuestConnect(isReconnect){
         welcomed=true;
         if(online.connectTimer) window.clearTimeout(online.connectTimer);
         online.myId=msg.id; online.everConnected=true; online.lastConnState='ok';
-        online.reconnecting=false; online.reconnectAttempts=0; online.connecting=false;
+        online.reconnecting=false; online.reconnectAttempts=0; online.connecting=false; online.connectInFlight=false;
         if(online.messageKey&&online.phase!=='error') online.messageKey='';
         /* Antwort, die unterwegs verloren ging, gleich noch einmal senden. */
         var pending=online.pendingAnswer;
@@ -6761,7 +6879,7 @@ function onlineGuestConnect(isReconnect){
         online.phase=msg.phase; online.round=msg.round; online.step=msg.step;
         online.players=msg.players||[]; online.question=msg.question; online.reveal=msg.reveal;
         online.messageKey=msg.messageKey||''; online.connecting=false;
-        online.everConnected=true; online.reconnecting=false; online.reconnectAttempts=0;
+        online.everConnected=true; online.reconnecting=false; online.reconnectAttempts=0; online.connectInFlight=false;
         var newQuestion=msg.phase==='question'&&
           (prevPhase!=='question'||prevStep!==msg.step||prevRound!==msg.round);
         if(newQuestion) resetOnlineLocal(prevRound===msg.round&&
@@ -6814,7 +6932,7 @@ function onlinePlayersHtml(showPoints){
       extra='<span class="player-points">'+esc(p.out?t('ptsOut',{points:fmt(p.points)}):t('ptsStep',{points:fmt(p.points),step:p.step}))+
         ' · '+esc(t('jokerUsed',{n:p.jokers||0}))+'</span>';
     }else if(online.phase==='question'){
-      extra='<span class="player-points">'+esc(p.out?t('outThisRound'):(p.answered?t('answeredMark'):t('thinking')))+
+      extra='<span class="player-points">'+esc((p.out&&p.outByAnswer)?t('outThisRound'):(p.answered?t('answeredMark'):t('thinking')))+
         ' · '+esc(t('jokerUsed',{n:p.jokers||0}))+'</span>';
     }
     return '<div class="player-row"><span class="online-dot'+(p.connected?'':' dot-off')+'" aria-hidden="true"></span>'+
@@ -6896,7 +7014,7 @@ function onlineLeaderboardHtml(){
 function onlineQuestionHtml(){
   var q=onlineLocalizedQuestion(); var me=myOnlinePlayer();
   if(!q) return '<main class="page">'+navBarHtml()+smallTitleHtml()+'<p class="big-text">'+esc(t('oneMoment'))+'</p></main>';
-  var answered=(me&&me.answered)||state.selected!==null, out=me&&me.out;
+  var answered=(me&&me.answered)||state.selected!==null, out=me&&me.out&&me.outByAnswer;
   var answers=q.options.map(function(option,i){
     var removed=!!state.removed[i];
     var cls='answer-btn'+(removed?' answer-removed':'')+(state.selected===i?' answer-selected':'');
